@@ -1,0 +1,8 @@
+*.keystore
+*.idsig
+android/build/
+tests/in/
+tests/out/
+tests/shots/
+tests/audit/
+__pycache__/
