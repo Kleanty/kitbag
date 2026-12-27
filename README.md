@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="web/icon.png" width="96" alt="Alet Çantası simgesi">
+<img src="web/icon.png" width="96" alt="Kitbag simgesi">
 
-# Alet Çantası
+# Kitbag
 
 **85 araç, tek uygulama. Ücretsiz, reklamsız, hesapsız ve çevrimdışı.**
 
 PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştürücü · Metin · QR
 
-### [⬇️ Android APK indir](apk/AletCantasi.apk?raw=true)
+### [⬇️ Android APK indir](apk/Kitbag.apk?raw=true)
 
 </div>
 

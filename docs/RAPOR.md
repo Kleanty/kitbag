@@ -40,7 +40,7 @@ Bilgiler web aramasına dayanır; çoğu üçüncü taraf yazılardır ve fiyat/
 - **PDF Toolkit** (F-Droid, Apache-2.0): PDF, görsel, tarama, OCR. https://f-droid.org/packages/com.yourname.pdftoolkit/
 - **Image Toolbox** (F-Droid): çok kapsamlı görsel araçları. https://f-droid.org/packages/ru.tech.imageresizershrinker
 
-İkisini kurmak PDF ve görsel ihtiyacının büyük kısmını karşılar. Alet Çantası’nın farkı: ses/video, metin, QR, tasarım
+İkisini kurmak PDF ve görsel ihtiyacının büyük kısmını karşılar. Kitbag’in farkı: ses/video, metin, QR, tasarım
 ve hesaplayıcıları da tek Türkçe uygulamada ve web sitesinde toplaması.
 
 ## 4. Mimari karar

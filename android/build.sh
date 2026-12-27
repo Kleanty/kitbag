@@ -14,5 +14,5 @@ aapt package -f -M AndroidManifest.xml -S res -A build/assets -I "$JAR" -F build
 zipalign -f 4 build/unsigned.apk build/aligned.apk
 KS=${KEYSTORE:-alet.keystore}
 [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass "${KSPASS:-aletcantasi}" -keypass "${KSPASS:-aletcantasi}" -alias alet -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Alet Cantasi"
-apksigner sign --ks "$KS" --ks-pass "pass:${KSPASS:-aletcantasi}" --out build/AletCantasi.apk build/aligned.apk
-apksigner verify --verbose build/AletCantasi.apk | head -5
+apksigner sign --ks "$KS" --ks-pass "pass:${KSPASS:-aletcantasi}" --out build/Kitbag.apk build/aligned.apk
+apksigner verify --verbose build/Kitbag.apk | head -5

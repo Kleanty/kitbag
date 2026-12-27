@@ -1,5 +1,5 @@
 'use strict';
-/* Alet Çantası çekirdeği: araç kaydı, arayüz, çıktı yönetimi. GPL-3.0-or-later */
+/* Kitbag çekirdeği: araç kaydı, arayüz, çıktı yönetimi. GPL-3.0-or-later */
 const CATS = [
   ['pdf','PDF','📄'],['gorsel','Görsel','🖼️'],['tarama','Tarama ve OCR','📷'],['tasarim','Tasarım','🎨'],
   ['video','Video','🎬'],['ses','Ses','🎧'],['donustur','Dönüştürücü','🔁'],['metin','Metin ve Kod','🔤'],
@@ -303,7 +303,7 @@ function pageSettings(root) {
   root.append(h('h2', {}, 'Ayarlar'), h('label', {}, 'Tema', sel),
     h('button', { class: 'sec', onclick: () => { store.set('history', []); toast('Geçmiş silindi'); } }, 'Geçmişi temizle'),
     h('h3', {}, 'Gizlilik'), h('p', {}, 'Dosyalarınız cihazınızda işlenir, hiçbir sunucuya gönderilmez. Hesap, reklam ve filigran yoktur. Android uygulamasının internet izni bile yoktur.'),
-    h('h3', {}, 'Lisans'), h('p', {}, 'Alet Çantası GPL-3.0 lisanslıdır. Açık kaynak bileşenler: pdf-lib, pdf.js, Tesseract, FFmpeg, ZXing, JsBarcode, ExcelJS, Mammoth ve diğerleri.'));
+    h('h3', {}, 'Lisans'), h('p', {}, 'Kitbag GPL-3.0 lisanslıdır. Açık kaynak bileşenler: pdf-lib, pdf.js, Tesseract, FFmpeg, ZXing, JsBarcode, ExcelJS, Mammoth ve diğerleri.'));
 }
 function applyTheme() {
   const t = store.get('theme', 'auto');
