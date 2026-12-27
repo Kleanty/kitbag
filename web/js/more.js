@@ -93,15 +93,15 @@ T({ id: 'gorsel-isaretle', takes: { accept: 'image/*' }, cat: 'gorsel', t: 'İş
     root.append(pick.el, cv, tools, res);
   } });
 
-const tl = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tl = (n) => n.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 T({ id: 'yuzde', cat: 'ek', t: 'Yüzde ve KDV', d: 'KDV ekle / ayır, indirim ve yüzde hesabı', go: 'Hesapla',
   fields: [['m', 'İşlem', 'select', 'ekle', [['ekle', 'KDV ekle'], ['ayir', 'KDV dahil fiyattan ayır'], ['indirim', 'İndirim uygula'], ['oran', 'A, B’nin yüzde kaçı?']]], ['a', 'Tutar (A)', 'number', 1000], ['b', 'Oran % (veya B)', 'number', 20]],
   run(c) {
     const { m, a, b } = c.o;
     if (m === 'oran') { if (!b) fail('B sıfır olamaz'); return { text: '%' + tl(a / b * 100) }; }
-    if (m === 'ekle') return { text: 'KDV: ' + tl(a * b / 100) + '\nKDV dahil: ' + tl(a * (1 + b / 100)) };
-    if (m === 'ayir') { if (b <= -100) fail('Geçersiz oran'); const net = a / (1 + b / 100); return { text: 'KDV hariç: ' + tl(net) + '\nKDV: ' + tl(a - net) }; }
-    return { text: 'İndirim: ' + tl(a * b / 100) + '\nÖdenecek: ' + tl(a * (1 - b / 100)) };
+    if (m === 'ekle') return { labels: true, text: 'KDV: ' + tl(a * b / 100) + '\nKDV dahil: ' + tl(a * (1 + b / 100)) };
+    if (m === 'ayir') { if (b <= -100) fail('Geçersiz oran'); const net = a / (1 + b / 100); return { labels: true, text: 'KDV hariç: ' + tl(net) + '\nKDV: ' + tl(a - net) }; }
+    return { labels: true, text: 'İndirim: ' + tl(a * b / 100) + '\nÖdenecek: ' + tl(a * (1 - b / 100)) };
   } });
 T({ id: 'kredi', cat: 'ek', t: 'Kredi Taksit Hesabı', d: 'Aylık taksit ve toplam ödeme (vergi ve masraf hariç)', go: 'Hesapla',
   fields: [['p', 'Kredi tutarı', 'number', 100000], ['r', 'Aylık faiz %', 'number', 3], ['n', 'Vade (ay)', 'number', 12]],
@@ -109,5 +109,5 @@ T({ id: 'kredi', cat: 'ek', t: 'Kredi Taksit Hesabı', d: 'Aylık taksit ve topl
     const { p, n } = c.o, r = c.o.r / 100;
     if (!(p > 0) || !(n >= 1) || n > 600 || r < 0) fail('Değerleri kontrol edin');
     const m = r ? p * r / (1 - (1 + r) ** -n) : p / n;
-    return { text: 'Aylık taksit: ' + tl(m) + '\nToplam ödeme: ' + tl(m * n) + '\nToplam faiz: ' + tl(m * n - p), note: 'Banka tekliflerindeki KKDF, BSMV ve masraflar dahil değildir.' };
+    return { labels: true, text: 'Aylık taksit: ' + tl(m) + '\nToplam ödeme: ' + tl(m * n) + '\nToplam faiz: ' + tl(m * n - p), note: 'Banka tekliflerindeki KKDF, BSMV ve masraflar dahil değildir.' };
   } });

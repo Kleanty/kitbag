@@ -2,7 +2,7 @@ from run import *
 import json
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]
+        b=await p.chromium.launch(); pg=await b.new_page(locale='tr-TR',viewport={'width':390,'height':844}); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
         B='http://127.0.0.1:8765/index.html'; ok=[]

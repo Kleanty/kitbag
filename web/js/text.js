@@ -8,7 +8,7 @@ const enc = new TextEncoder(), dec = new TextDecoder('utf-8', { fatal: true });
 
 textTool('sayac', 'metin', 'Kelime ve Karakter Sayacı', 'Kelime, karakter, cümle ve okuma süresi', [TA()], (o) => {
   const t = o.text, w = (t.match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu) || []).length;
-  return { text: ['Kelime: ' + w, 'Karakter: ' + [...t].length, 'Boşluksuz karakter: ' + [...t.replace(/\s/g, '')].length, 'Cümle: ' + t.split(/[.!?…]+/).filter(s => s.trim()).length, 'Satır: ' + (t ? t.split('\n').length : 0), 'Paragraf: ' + t.split(/\n\s*\n/).filter(s => s.trim()).length, 'Okuma süresi: yaklaşık ' + Math.ceil(w / 200) + ' dk'].join('\n') };
+  return { labels: true, text: ['Kelime: ' + w, 'Karakter: ' + [...t].length, 'Boşluksuz karakter: ' + [...t.replace(/\s/g, '')].length, 'Cümle: ' + t.split(/[.!?…]+/).filter(s => s.trim()).length, 'Satır: ' + (t ? t.split('\n').length : 0), 'Paragraf: ' + t.split(/\n\s*\n/).filter(s => s.trim()).length, 'Okuma süresi: yaklaşık ' + Math.ceil(w / 200) + ' dk'].join('\n') };
 }, 'Say');
 
 textTool('karsilastir', 'metin', 'Metin Karşılaştır', 'İki metin arasındaki satır farklarını gösterir', [['a', 'Birinci metin', 'textarea'], ['b', 'İkinci metin', 'textarea']], (o) => {
@@ -89,7 +89,7 @@ T({ id: 'markdown', cat: 'metin', t: 'Markdown Düzenleyici', d: 'Canlı önizle
   async ui(root) {
     await lib('marked.umd.js', 'purify.min.js');
     const ta = h('textarea', { rows: 10, 'aria-label': 'Markdown' }), pv = h('div', { class: 'preview' });
-    ta.value = store.get('md', '# Başlık\n\n**Kalın** ve *eğik* yazı.\n\n- madde');
+    ta.value = store.get('md', L('# Başlık\n\n**Kalın** ve *eğik* yazı.\n\n- madde'));
     const html = () => DOMPurify.sanitize(marked.parse(ta.value), { FORBID_TAGS: ['img', 'style', 'form'] });
     const draw = () => { pv.innerHTML = html(); store.set('md', ta.value); };
     ta.addEventListener('input', draw);

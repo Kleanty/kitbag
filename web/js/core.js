@@ -159,10 +159,11 @@ function outputView(res) {
   if (res.note) box.append(h('p', { class: 'note' }, res.note));
   if (res.html) box.append(res.html);
   if (res.text != null) {
-    const ta = h('textarea', { rows: Math.min(12, Math.max(3, String(res.text).split('\n').length + 1)), readonly: true, 'aria-label': 'Sonuç' }); ta.value = res.text;
+    const ta = h('textarea', { rows: Math.min(12, Math.max(3, String(res.text).split('\n').length + 1)), readonly: true, 'aria-label': 'Sonuç' }); ta.value = res.labels ? L(res.text) : res.text; // etiketli sonuçlar çevrilir, kullanıcı metni çevrilmez
+    const shown = ta.value;
     box.append(ta, h('div', { class: 'row' },
-      h('button', { onclick: () => copyText(res.text) }, 'Kopyala'),
-      h('button', { class: 'sec', onclick: () => saveFile(out(res.textName || 'sonuc.txt', res.text, 'text/plain')) }, 'Dosya olarak kaydet')));
+      h('button', { onclick: () => copyText(shown) }, 'Kopyala'),
+      h('button', { class: 'sec', onclick: () => saveFile(out(res.textName || 'sonuc.txt', shown, 'text/plain')) }, 'Dosya olarak kaydet')));
   }
   const files = res.files || [];
   if (files.length > 1) box.append(h('button', { onclick: async () => {
@@ -176,7 +177,7 @@ function outputView(res) {
     if (ty.startsWith('image/')) card.append(h('img', { src: objUrl(f.blob), alt: f.name }));
     if (ty.startsWith('audio/')) card.append(h('audio', { src: objUrl(f.blob), controls: true }));
     if (ty.startsWith('video/')) card.append(h('video', { src: objUrl(f.blob), controls: true, playsinline: true }));
-    card.append(h('div', { class: 'fname' }, f.name, h('small', {}, ' · ' + fmtSize(f.blob.size))),
+    card.append(h('div', { class: 'fname noi18n' }, f.name, h('small', {}, ' · ' + fmtSize(f.blob.size))),
       h('div', { class: 'row' },
         h('button', { onclick: () => saveFile(f) }, 'Kaydet'),
         h('button', { class: 'sec', onclick: () => saveFile(f, true) }, 'Paylaş'),
@@ -226,9 +227,9 @@ function field(f) {
   if (type === 'select') {
     input = h('select', {}, extra.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v }, cap(l)); }));
     if (def !== '') input.value = def;
-  } else if (type === 'textarea') { input = h('textarea', { rows: 6, placeholder: extra || '' }); input.value = def; }
+  } else if (type === 'textarea') { input = h('textarea', { rows: 6, placeholder: extra || '' }); input.value = L(def); }
   else if (type === 'checkbox') { input = h('input', { type: 'checkbox', checked: !!def }); }
-  else { input = h('input', Object.assign({ type }, type === 'range' || type === 'number' ? extra || {} : { placeholder: extra || '' })); input.value = def; }
+  else { input = h('input', Object.assign({ type }, type === 'range' || type === 'number' ? extra || {} : { placeholder: extra || '' })); input.value = type === 'text' ? L(def) : def; }
   input.dataset.key = key;
   if (type === 'checkbox') return h('label', { class: 'check' }, input, ' ' + label);
   if (type === 'range') {
@@ -252,7 +253,7 @@ function filePicker(spec, onChange) {
   const draw = () => {
     list.textContent = '';
     files.forEach((f, i) => list.append(h('li', {},
-      h('span', {}, f.name + ' · ' + fmtSize(f.size)),
+      h('span', { class: 'noi18n' }, f.name + ' · ' + fmtSize(f.size)),
       spec.multi && files.length > 1 && h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Yukarı', onclick: () => { if (i) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); } } }, '↑'),
       h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Kaldır', onclick: () => { files.splice(i, 1); draw(); } }, '✕'))));
     onChange && onChange(files);
@@ -341,9 +342,9 @@ const SYN = { resim: ['gorsel'], foto: ['gorsel'], fotograf: ['gorsel'], kucult:
 function search(q) {
   const words = tr(q).split(/\s+/).filter(Boolean);
   const hit = (s) => words.every(w => [w, ...(SYN[w] || [])].some(x => s.includes(x)));
-  const all = TOOLS.filter(t => hit(tr(t.t + ' ' + t.d + ' ' + t.id)));
+  const all = TOOLS.filter(t => hit(tr([t.t, t.d, L(t.t), L(t.d), t.id].join(' '))));
   // adında geçenler önce
-  return all.sort((a, b) => hit(tr(b.t)) - hit(tr(a.t)));
+  return all.sort((a, b) => hit(tr(L(b.t))) - hit(tr(L(a.t))));
 }
 function toolItem(t, onPick) {
   const fav = store.get('fav', []).includes(t.id);
@@ -403,10 +404,16 @@ function pageSettings(root) {
   const sel = h('select', {}, [['auto', 'Sistem'], ['light', 'Açık'], ['dark', 'Koyu']].map(([v, l]) => h('option', { value: v }, l)));
   sel.value = store.get('theme', 'auto');
   sel.addEventListener('change', () => { store.set('theme', sel.value); applyTheme(); });
-  root.append(h('h2', {}, 'Ayarlar'), h('label', {}, 'Tema', sel),
+  const lang = h('select', { class: 'noi18n' }, [['tr', 'Türkçe'], ['en', 'English']].map(([v, l]) => h('option', { value: v }, l)));
+  lang.value = UI_LANG; lang.addEventListener('change', () => setLang(lang.value));
+  root.append(h('h2', {}, 'Ayarlar'), h('label', {}, 'Dil / Language', lang), h('label', {}, 'Tema', sel),
     h('button', { class: 'sec', onclick: () => { store.set('history', []); toast('Geçmiş silindi'); } }, 'Geçmişi temizle'),
     h('h3', {}, 'Gizlilik'), h('p', {}, 'Dosyalarınız cihazınızda işlenir, hiçbir sunucuya gönderilmez. Hesap, reklam ve filigran yoktur. Android uygulamasının internet izni bile yoktur.'),
     h('h3', {}, 'Lisans'), h('p', {}, 'Kitbag GPL-3.0 lisanslıdır. Açık kaynak bileşenler: pdf-lib, pdf.js, Tesseract, FFmpeg, ZXing, JsBarcode, ExcelJS, Mammoth ve diğerleri.'));
+}
+function setLang(l) {
+  if (running && !confirm(L('Süren işlem iptal edilecek. Devam edilsin mi?'))) return;
+  store.set('lang', l); location.reload();
 }
 function applyTheme() {
   const t = store.get('theme', 'auto');
@@ -432,7 +439,7 @@ function route() {
     main.append(h('h2', {}, 'Favoriler'), f.length ? toolList(f) : h('p', {}, 'Bir aracın yanındaki ☆ işaretine dokunarak favorilere ekleyin.'));
   } else if (page === 'gecmis') {
     const hist = store.get('history', []);
-    main.append(h('h2', {}, 'Geçmiş'), hist.length ? h('ul', { class: 'tools' }, hist.map(x => { const t = TOOLS.find(y => y.id === x.id); return t && h('li', {}, h('a', { href: '#/a/' + t.id }, h('span', {}, h('b', {}, t.t), h('small', {}, new Date(x.at).toLocaleString('tr-TR') + (x.names.length ? ' · ' + x.names.join(', ') : ''))))); })) : h('p', {}, 'Henüz işlem yok.'));
+    main.append(h('h2', {}, 'Geçmiş'), hist.length ? h('ul', { class: 'tools' }, hist.map(x => { const t = TOOLS.find(y => y.id === x.id); return t && h('li', {}, h('a', { href: '#/a/' + t.id }, h('span', {}, h('b', {}, t.t), h('small', {}, new Date(x.at).toLocaleString(LOCALE) + (x.names.length ? ' · ' + x.names.join(', ') : ''))))); })) : h('p', {}, 'Henüz işlem yok.'));
   } else if (page === 'ayarlar') pageSettings(main);
   else if (page === 'dosya') pageFile(main);
   else pageHome(main);
@@ -444,6 +451,11 @@ window.addEventListener('DOMContentLoaded', () => {
   applyTheme();
   $('header a').prepend(icon('logo'));
   document.querySelectorAll('#tabs a span').forEach(s => s.append(icon(s.dataset.i)));
+  const other = UI_LANG === 'tr' ? 'en' : 'tr';
+  const lb = $('#lang'); lb.classList.add('noi18n'); lb.textContent = other.toUpperCase();
+  lb.setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Türkçeye geç');
+  lb.addEventListener('click', () => setLang(other));
+  if (window.Android && window.Android.setLang) window.Android.setLang(UI_LANG);
   route();
   receiveShared();
   // Sayfaya yapıştırılan veya boş alana bırakılan dosyalar

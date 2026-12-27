@@ -3,7 +3,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); os.makedirs('audit',exist_ok=True)
         for name,w,hh,scheme in [('phone',360,740,'light'),('dark',360,740,'dark'),('desk',1366,800,'light')]:
-            pg=await b.new_page(viewport={'width':w,'height':hh},color_scheme=scheme)
+            pg=await b.new_page(locale='tr-TR',viewport={'width':w,'height':hh},color_scheme=scheme)
             await pg.goto('http://127.0.0.1:8765/index.html'); ids=await pg.evaluate('()=>TOOLS.map(t=>t.id)')
             issues={}
             for i in ids:

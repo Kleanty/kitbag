@@ -74,7 +74,7 @@ M('video', 'video-bilgi', 'Video / Ses Bilgisi', 'Süre, codec, çözünürlük'
     const log = await ffRun(c, [c.file], n => ['-hide_banner', '-i', n[0]], null);
     const lines = log.filter(l => /Duration|Stream|title|creation_time|location|encoder/i.test(l));
     if (!lines.length) fail('Medya bilgisi okunamadı');
-    return { text: 'Boyut: ' + fmtSize(c.file.size) + '\n' + lines.map(l => l.trim()).join('\n') };
+    return { labels: true, text: 'Boyut: ' + fmtSize(c.file.size) + '\n' + lines.map(l => l.trim()).join('\n') };
   });
 
 M('ses', 'ses-kirp', 'Ses Kırp', 'Zaman aralığını alır (zil sesi için de)', AUD, trimFields.concat([['to', 'Biçim', 'select', 'mp3', ['mp3', 'wav', 'm4a', 'ogg']]]),
@@ -110,6 +110,7 @@ T({ id: 'ses-kaydet', cat: 'ses', t: 'Ses Kaydet', d: 'Mikrofondan kayıt',
 T({ id: 'seslendir', cat: 'ses', t: 'Metinden Sese', d: 'Cihazın ses motoruyla metni okur',
   ui(root) {
     const ta = h('textarea', { rows: 6, placeholder: 'Okunacak metin', 'aria-label': 'Metin' }), lang = h('select', { 'aria-label': 'Dil' }, h('option', { value: 'tr-TR' }, 'Türkçe'), h('option', { value: 'en-US' }, 'İngilizce'));
+    if (UI_LANG === 'en') lang.value = 'en-US';
     const stop = () => window.Android ? window.Android.stopSpeaking() : window.speechSynthesis && speechSynthesis.cancel();
     onLeave(stop);
     root.append(ta, lang, h('button', { class: 'go', onclick: () => {

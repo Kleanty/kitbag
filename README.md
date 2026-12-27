@@ -36,6 +36,8 @@ PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştü
 
 ## Kolay kullanım
 
+- **Türkçe / English:** sağ üstteki düğmeyle dil değiştirin.
+- Görsel sıkıştırırken **en fazla boyutu (KB)** yazabilirsiniz (başvuru siteleri için).
 - **Dosyayla başla:** dosyayı seçin, ona uygun araçlar listelensin.
 - **Paylaş → Kitbag:** galeriden veya başka uygulamadan dosya gönderin (Android).
 - **Devam et:** çıkan sonucu kaydetmeden başka araca aktarın.
@@ -72,7 +74,6 @@ Android 7.0+ ve güncel *Android System WebView* gerekir.
 
 - Video işleme yavaştır; toplam dosya sınırı 300 MB.
 - Word/Excel/PowerPoint’ten biçimi koruyan PDF, PDF→Word ve yapay zekâ araçları yok.
-- Arayüz şimdilik yalnızca Türkçe.
 
 Ayrıntılar: [test raporu](docs/TEST-RAPORU.md) · [araştırma ve yol haritası](docs/RAPOR.md)
 
@@ -89,9 +90,12 @@ Yeni araç eklemek için `web/js/` içine bir `T({...})` kaydı yazmak yeterli.
 
 ## English
 
-Free, offline, ad-free toolbox with 85 tools (PDF, image, scanner/OCR, design, audio/video, converters, QR).
-Runs as a website and an Android APK; the app requests no internet permission. The UI is currently Turkish only.
+**Kitbag** is a free, open-source, offline toolbox with 85 tools for PDF, images, scanning and OCR, simple design, video, audio, converters, text, QR and more. Files are processed on your device; there is no server, account or ad, and the Android app has no internet permission.
 
-## Lisans
+- [Open the web app](https://kleanty.github.io/kitbag/) · [Download the Android APK](apk/Kitbag.apk?raw=true)
+- English and Turkish interface (button at the top right)
+- Start with a file, “Share → Kitbag” on Android, and continue from one tool into another
 
-[GPL-3.0](LICENSE). Kullanılan açık kaynak bileşenler: [lisans listesi](docs/LISANSLAR.md).
+<img src="docs/ekran/12-English.png" width="240" alt="Kitbag in English">
+
+This is an early release: it is tested in a desktop browser, not yet on a range of phones. License: GPL-3.0.

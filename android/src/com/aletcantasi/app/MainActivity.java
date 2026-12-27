@@ -54,6 +54,9 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private volatile boolean ttsReady;
 
+    private volatile boolean english = !"tr".equals(Locale.getDefault().getLanguage());
+    private String say(String tr, String en) { return english ? en : tr; }
+
     private final List<Uri> shared = new ArrayList<Uri>();
 
     /** Başka uygulamadan “Paylaş → Kitbag” ile gelen dosyaları alır. */
@@ -171,7 +174,7 @@ public class MainActivity extends Activity {
             else if (!unknown && !types.isEmpty()) i.putExtra(Intent.EXTRA_MIME_TYPES, types.toArray(new String[0]));
             i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
             try { startActivityForResult(i, PICK); }
-            catch (ActivityNotFoundException e) { fileCallback = null; cb.onReceiveValue(null); toast("Dosya seçici bulunamadı"); }
+            catch (ActivityNotFoundException e) { fileCallback = null; cb.onReceiveValue(null); toast(say("Dosya seçici bulunamadı", "No file picker found")); }
             return true;
         }
         @Override public void onPermissionRequest(final PermissionRequest req) {
@@ -219,8 +222,8 @@ public class MainActivity extends Activity {
                     try (InputStream in = new FileInputStream(src); OutputStream out = getContentResolver().openOutputStream(data.getData())) {
                         byte[] buf = new byte[65536];
                         for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-                        toast("Kaydedildi");
-                    } catch (Exception e) { toast("Kaydedilemedi: " + e.getMessage()); }
+                        toast(say("Kaydedildi", "Saved"));
+                    } catch (Exception e) { toast(say("Kaydedilemedi: ", "Could not save: ") + e.getMessage()); }
                 }
             }).start();
         }
@@ -255,16 +258,17 @@ public class MainActivity extends Activity {
                             Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u)
                                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             i.setClipData(ClipData.newRawUri(f.getName(), u));
-                            startActivity(Intent.createChooser(i, "Paylaş"));
+                            startActivity(Intent.createChooser(i, say("Paylaş", "Share")));
                         } else {
                             saveSource = f;
                             startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                                     .setType(mime).putExtra(Intent.EXTRA_TITLE, f.getName()), CREATE);
                         }
-                    } catch (ActivityNotFoundException e) { toast("Bu işlem için uygulama bulunamadı"); }
+                    } catch (ActivityNotFoundException e) { toast(say("Bu işlem için uygulama bulunamadı", "No app found for this action")); }
                 }
             });
         }
+        @JavascriptInterface public void setLang(String lang) { english = "en".equals(lang); }
         @JavascriptInterface public String sharedList() {
             List<Uri> list;
             synchronized (shared) { list = new ArrayList<Uri>(shared); }

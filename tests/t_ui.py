@@ -66,7 +66,7 @@ async def main():
         await go(pg,'#/a/qr-oku'); await hook(pg)
         await pg.evaluate("""async()=>{await lib('qrcode.js');const b=await qrPng('KAMERA-TEST');const im=await createImageBitmap(b);const c=document.createElement('canvas');c.width=c.height=800;const g=c.getContext('2d');setInterval(()=>g.drawImage(im,0,0,800,800),100);g.drawImage(im,0,0,800,800);navigator.mediaDevices.getUserMedia=async()=>c.captureStream(10)}""")
         await pg.get_by_text('Kamerayla tara').click(); ok=await waitlast(pg); t=ok and await pg.evaluate('()=>window.__last.text'); chk('kamera QR',ok and 'KAMERA-TEST' in t,pg.errors[-3:])
-        await go(pg,'#/ayarlar'); await pg.select_option('#main select','dark'); await go(pg,'#/'); await pg.screenshot(path='out/s_dark.png')
+        await go(pg,'#/ayarlar'); await pg.select_option('#main select >> nth=1','dark'); await go(pg,'#/'); await pg.screenshot(path='out/s_dark.png')
         await go(pg,'#/kategoriler'); w=await pg.evaluate('()=>document.documentElement.scrollWidth'); chk('yatay taşma yok',w<=390,w)
         print('console:',[e[:200] for e in pg.errors][:6]); print(sum(c for _,c in res),'/',len(res)); await b.close()
 asyncio.run(main())

@@ -92,7 +92,7 @@ T({ id: 'tara', takes: { accept: 'image/*', multi: true }, cat: 'tarama', t: 'Be
         h('button', { class: 'mini', 'aria-label': 'Sayfayı sil', onclick: () => { pages.splice(i, 1); drawPages(); } }, '✕'),
         h('button', { class: 'mini', 'aria-label': 'Sola taşı', onclick: () => { if (i) { [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]]; drawPages(); } } }, '←'))));
       if (!pages.length) return;
-      const name = h('input', { type: 'text', value: 'Tarama ' + new Date().toLocaleDateString('tr-TR'), 'aria-label': 'Belge adı' });
+      const name = h('input', { type: 'text', value: 'Tarama ' + new Date().toLocaleDateString(LOCALE), 'aria-label': 'Belge adı' });
       const folder = h('input', { type: 'text', value: store.get('folder', 'Genel'), 'aria-label': 'Klasör' });
       const make = async () => out(baseName(name.value + '.pdf') + '.pdf', await imagesToPdf(pages, { size: 'a4', margin: 0 }), 'application/pdf');
       const busy = (btnFn) => async (e) => { const b = e.target; b.disabled = true; res.textContent = 'Hazırlanıyor…'; try { await btnFn(); } catch (err) { res.textContent = 'Hata: ' + friendly(err); } finally { b.disabled = false; } };
@@ -167,9 +167,9 @@ T({ id: 'belgeler', cat: 'tarama', t: 'Belgelerim', d: 'Taranan belgeler, klasö
         box.append(h('h3', {}, '📁 ' + dir));
         for (const d of list.filter(x => x.dir === dir)) {
           const get = async () => out(d.name, await idb.get(d.id));
-          box.append(h('div', { class: 'file' }, h('div', { class: 'fname' }, d.name, h('small', {}, ' · ' + fmtSize(d.size) + ' · ' + new Date(d.at).toLocaleDateString('tr-TR'))),
+          box.append(h('div', { class: 'file' }, h('div', { class: 'fname' }, d.name, h('small', {}, ' · ' + fmtSize(d.size) + ' · ' + new Date(d.at).toLocaleDateString(LOCALE))),
             h('div', { class: 'row' }, h('button', { onclick: async () => saveFile(await get()) }, 'Kaydet'), h('button', { class: 'sec', onclick: async () => saveFile(await get(), true) }, 'Paylaş'),
-              h('button', { class: 'sec', onclick: async () => { if (!confirm(d.name + ' silinsin mi?')) return; await idb.del(d.id); await idb.set('docs', list.filter(x => x.id !== d.id)); draw(); } }, 'Sil'))));
+              h('button', { class: 'sec', onclick: async () => { if (!confirm(L(d.name + ' silinsin mi?'))) return; await idb.del(d.id); await idb.set('docs', list.filter(x => x.id !== d.id)); draw(); } }, 'Sil'))));
         }
       }
     };

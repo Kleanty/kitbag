@@ -1,7 +1,7 @@
 from run import *
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+        b=await p.chromium.launch(); pg=await b.new_page(locale='tr-TR',viewport={'width':390,'height':844},device_scale_factor=2)
         B='http://127.0.0.1:8765/index.html'
         async def go(h): await pg.goto(B+'#/x'); await pg.goto(B+h); await asyncio.sleep(0.7)
         async def shot(n): await pg.screenshot(path=f'shots/{n}.png')
@@ -17,6 +17,6 @@ async def main():
         await pg.select_option('#main select','black'); el=pg.locator('canvas.markup'); bx=await el.bounding_box()
         await pg.mouse.move(bx['x']+bx['width']*.07,bx['y']+bx['height']*.22); await pg.mouse.down(); await pg.mouse.move(bx['x']+bx['width']*.65,bx['y']+bx['height']*.28,steps=5); await pg.mouse.up()
         await shot('10-Isaretle-karart')
-        await go('#/ayarlar'); await pg.select_option('#main select','dark'); await go('#/'); await shot('8-Koyu-tema')
+        await go('#/ayarlar'); await pg.select_option('#main select >> nth=1','dark'); await go('#/'); await shot('8-Koyu-tema')
         await b.close()
 asyncio.run(main())

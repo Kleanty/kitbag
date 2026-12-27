@@ -24,7 +24,7 @@ function calc(expr) {
 T({ id: 'hesap', cat: 'ek', t: 'Hesap Makinesi', d: 'Parantez, yüzde, üs, karekök',
   ui(root) {
     const d = h('input', { type: 'text', class: 'calc', inputmode: 'none', 'aria-label': 'İfade' }), r = h('p', { class: 'big', 'aria-live': 'polite' }, ' ');
-    const eq = () => { try { r.textContent = '= ' + calc(d.value).toLocaleString('tr-TR', { maximumFractionDigits: 10 }); } catch (e) { r.textContent = e.message; } };
+    const eq = () => { try { r.textContent = '= ' + calc(d.value).toLocaleString(LOCALE, { maximumFractionDigits: 10 }); } catch (e) { r.textContent = e.message; } };
     d.addEventListener('keydown', e => e.key === 'Enter' && eq());
     const keys = ['C', '(', ')', '⌫', '√', '^', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '='];
     root.append(d, r, h('div', { class: 'keys' }, keys.map(k => h('button', { class: k === '=' ? 'go wide' : /\d|,/.test(k) ? 'sec' : '', onclick: () => { if (k === 'C') { d.value = ''; r.textContent = ' '; } else if (k === '⌫') d.value = d.value.slice(0, -1); else if (k === '=') eq(); else d.value += k; } }, k))));
@@ -44,16 +44,16 @@ const UNITS = {
 };
 T({ id: 'birim', cat: 'ek', t: 'Birim Dönüştürücü', d: 'Uzunluk, ağırlık, alan, hacim, sıcaklık ve dahası',
   ui(root) {
-    const cat = h('select', { 'aria-label': 'Tür' }, Object.keys(UNITS).map(k => h('option', {}, k))), a = h('select', { 'aria-label': 'Kaynak birim' }), b = h('select', { 'aria-label': 'Hedef birim' });
+    const cat = h('select', { 'aria-label': 'Tür' }, Object.keys(UNITS).map(k => h('option', { value: k }, k))), a = h('select', { 'aria-label': 'Kaynak birim' }), b = h('select', { 'aria-label': 'Hedef birim' });
     const v = h('input', { type: 'number', value: 1, 'aria-label': 'Değer' }), r = h('p', { class: 'big', 'aria-live': 'polite' });
     const go = () => {
       const x = parseFloat(v.value); if (isNaN(x)) return r.textContent = '';
       let y;
       if (cat.value === 'Sıcaklık') { const c = a.value === '°C' ? x : a.value === '°F' ? (x - 32) * 5 / 9 : x - 273.15; y = b.value === '°C' ? c : b.value === '°F' ? c * 9 / 5 + 32 : c + 273.15; }
       else y = x * UNITS[cat.value][a.value] / UNITS[cat.value][b.value];
-      r.textContent = y.toLocaleString('tr-TR', { maximumSignificantDigits: 10 }) + ' ' + b.value;
+      r.textContent = y.toLocaleString(LOCALE, { maximumSignificantDigits: 10 }) + ' ' + L(b.value);
     };
-    const fill = () => { for (const s of [a, b]) { s.textContent = ''; Object.keys(UNITS[cat.value]).forEach(k => s.append(h('option', {}, k))); } if (cat.value === 'Uzunluk') { a.value = 'm'; b.value = 'cm'; } else b.selectedIndex = 1; go(); };
+    const fill = () => { for (const s of [a, b]) { s.textContent = ''; Object.keys(UNITS[cat.value]).forEach(k => s.append(h('option', { value: k }, k))); } if (cat.value === 'Uzunluk') { a.value = 'm'; b.value = 'cm'; } else b.selectedIndex = 1; go(); };
     cat.addEventListener('change', fill); [a, b, v].forEach(e => e.addEventListener('input', go));
     root.append(h('label', {}, 'Tür', cat), h('label', {}, 'Değer', v), h('label', {}, 'Şu birimden', a), h('label', {}, 'Şu birime', b), r); fill();
   } });
@@ -64,19 +64,19 @@ T({ id: 'tarih', cat: 'ek', t: 'Tarih ve Yaş Hesaplama', d: 'İki tarih arası 
   run(c) {
     if (!c.o.a) fail('Başlangıç tarihi seçin');
     const A = new Date(c.o.a + 'T12:00'), long = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-    if (c.o.n) { const d = new Date(A); d.setDate(d.getDate() + c.o.n); return { text: d.toLocaleDateString('tr-TR', long) }; }
+    if (c.o.n) { const d = new Date(A); d.setDate(d.getDate() + c.o.n); return { text: d.toLocaleDateString(LOCALE, long) }; }
     if (!c.o.b) fail('Bitiş tarihi seçin');
     let x = A, y = new Date(c.o.b + 'T12:00'); if (x > y) [x, y] = [y, x];
     const days = Math.round((y - x) / 864e5);
     const addM = (n) => { const d = new Date(x); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(x.getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return d; };
     let m = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); if (addM(m) > y) m--;
     let work = 0; for (let d = new Date(x); d < y; d.setDate(d.getDate() + 1)) if (d.getDay() % 6) work++;
-    return { text: [days + ' gün', Math.floor(m / 12) + ' yıl ' + (m % 12) + ' ay ' + Math.round((y - addM(m)) / 864e5) + ' gün', Math.floor(days / 7) + ' hafta ' + (days % 7) + ' gün', 'Hafta içi: ' + work + ' gün (resmî tatiller düşülmedi)'].join('\n') };
+    return { labels: true, text: [days + ' gün', Math.floor(m / 12) + ' yıl ' + (m % 12) + ' ay ' + Math.round((y - addM(m)) / 864e5) + ' gün', Math.floor(days / 7) + ' hafta ' + (days % 7) + ' gün', 'Hafta içi: ' + work + ' gün (resmî tatiller düşülmedi)'].join('\n') };
   } });
 
 function randInt(n) { const a = new Uint32Array(1), lim = 4294967296 - (4294967296 % n); do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; }
 T({ id: 'parola', cat: 'ek', t: 'Şifre Üretici', d: 'Güçlü, rastgele parolalar', go: 'Üret',
-  fields: [['n', 'Uzunluk', 'range', 16, { min: 8, max: 64 }], ['up', 'Büyük harf', 'checkbox', true], ['num', 'Rakam', 'checkbox', true], ['sym', 'Simge', 'checkbox', true], ['amb', 'Karışan karakterleri çıkar (0 O l 1 I)', 'checkbox', true]],
+  fields: [['n', 'Uzunluk (karakter)', 'range', 16, { min: 8, max: 64 }], ['up', 'Büyük harf', 'checkbox', true], ['num', 'Rakam', 'checkbox', true], ['sym', 'Simge', 'checkbox', true], ['amb', 'Karışan karakterleri çıkar (0 O l 1 I)', 'checkbox', true]],
   run(c) {
     let sets = ['abcdefghijklmnopqrstuvwxyz', c.o.up && 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', c.o.num && '0123456789', c.o.sym && '!@#$%^&*()-_=+[]{};:,.?'].filter(Boolean);
     if (c.o.amb) sets = sets.map(s => s.replace(/[0Ol1I]/g, ''));
@@ -108,7 +108,7 @@ T({ id: 'renk', takes: { accept: 'image/*' }, cat: 'ek', t: 'Renk Kodu Seçici',
   } });
 
 T({ id: 'dosya-boyutu', cat: 'ek', t: 'Dosya Boyutu Hesaplama', d: 'Seçilen dosyaların toplam boyutu', files: { multi: true }, go: 'Hesapla',
-  run: (c) => { const t = c.files.reduce((s, f) => s + f.size, 0); return { text: c.files.map(f => f.name + ': ' + fmtSize(f.size)).join('\n') + '\n\nToplam: ' + fmtSize(t) + ' (' + t.toLocaleString('tr-TR') + ' bayt)' }; } });
+  run: (c) => { const t = c.files.reduce((s, f) => s + f.size, 0); return { labels: true, text: c.files.map(f => f.name + ': ' + fmtSize(f.size)).join('\n') + '\n\nToplam: ' + fmtSize(t) + ' (' + t.toLocaleString(LOCALE) + ' bayt)' }; } });
 
 T({ id: 'notlar', cat: 'ek', t: 'Not Defteri', d: 'Cihazda saklanan basit notlar',
   ui(root) {
@@ -117,7 +117,7 @@ T({ id: 'notlar', cat: 'ek', t: 'Not Defteri', d: 'Cihazda saklanan basit notlar
     const persist = () => store.set('notes', notes);
     const draw = () => {
       list.textContent = '';
-      notes.forEach(n => list.append(h('li', {}, h('a', { href: '#/a/notlar', onclick: (e) => { e.preventDefault(); open(n); } }, h('span', {}, h('b', {}, n.text.split('\n')[0].slice(0, 60) || 'Boş not'), h('small', {}, new Date(n.at).toLocaleString('tr-TR')))))));
+      notes.forEach(n => list.append(h('li', {}, h('a', { href: '#/a/notlar', onclick: (e) => { e.preventDefault(); open(n); } }, h('span', {}, h('b', {}, n.text.split('\n')[0].slice(0, 60) || 'Boş not'), h('small', {}, new Date(n.at).toLocaleString(LOCALE)))))));
     };
     const open = (n) => {
       cur = n; edit.textContent = '';
@@ -125,7 +125,7 @@ T({ id: 'notlar', cat: 'ek', t: 'Not Defteri', d: 'Cihazda saklanan basit notlar
       ta.addEventListener('input', () => { n.text = ta.value; n.at = Date.now(); persist(); draw(); });
       edit.append(ta, h('div', { class: 'row' },
         h('button', { onclick: () => saveFile(out(baseName((n.text.split('\n')[0] || 'not') + '.txt') + '.txt', n.text, 'text/plain')) }, 'TXT kaydet'),
-        h('button', { class: 'sec', onclick: () => { if (!confirm('Not silinsin mi?')) return; notes = notes.filter(x => x !== n); persist(); edit.textContent = ''; draw(); } }, 'Sil')));
+        h('button', { class: 'sec', onclick: () => { if (!confirm(L('Not silinsin mi?'))) return; notes = notes.filter(x => x !== n); persist(); edit.textContent = ''; draw(); } }, 'Sil')));
     };
     root.append(h('button', { class: 'go', onclick: () => { const n = { text: '', at: Date.now() }; notes.unshift(n); persist(); draw(); open(n); } }, '+ Yeni not'), edit, list); draw();
   } });

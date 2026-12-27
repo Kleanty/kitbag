@@ -39,7 +39,7 @@ canvas.design{touch-action:none;border:1px solid var(--line);max-height:65vh;wid
 
 /* Görsel dil */
 .i{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none}
-header{position:sticky;top:0;z-index:5;padding:12px 16px}header a{display:flex;align-items:center;gap:8px}header a .i{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;padding:12px 16px;display:flex;align-items:center;gap:12px}#lang{margin:0 0 0 auto;padding:5px 12px;min-height:32px;font-size:.82rem;font-weight:700;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:999px}@media (min-width:900px){#lang{margin-left:8px}}header a{display:flex;align-items:center;gap:8px}header a .i{color:var(--acc)}
 .hero{background:linear-gradient(135deg,#3457d5,#6d3fd1);color:#fff;border-radius:18px;padding:18px 16px 8px}.hero h1{margin:0 0 4px;font-size:1.35rem}.hero p{margin:0 0 12px;font-size:.88rem;opacity:.95}.hero .search{border:0;background:var(--card)}.start{display:block;position:relative;cursor:pointer;margin:0 0 10px;padding:12px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.65);background:rgba(255,255,255,.14);text-align:center;color:#fff}.start small{display:block;font-size:.82rem;opacity:.9}.start input{position:absolute;opacity:0;width:1px;height:1px}.start:focus-within{outline:3px solid #fff}
 .ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);font-size:1rem}.ico .i{width:21px;height:21px}
 .c-pdf{--c:#d93a3a}.c-gorsel{--c:#1f8f5f}.c-tarama{--c:#2f6fed}.c-tasarim{--c:#c0399a}.c-video{--c:#7c4dff}.c-ses{--c:#d9731a}.c-donustur{--c:#0f8f9e}.c-metin{--c:#5b6b8c}.c-qr{--c:#4a5568}.c-ek{--c:#a07414}

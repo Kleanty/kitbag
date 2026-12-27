@@ -33,15 +33,36 @@ T({ id: 'gorsel-donustur', cat: 'gorsel', t: 'Görsel Dönüştür', d: 'JPG, PN
   run: (c) => each(c, '', async f => encode(await toCanvas(f, 0, 0, c.o.type === 'image/jpeg' ? '#fff' : null), c.o.type, c.o.q / 100)) });
 
 T({ id: 'gorsel-sikistir', cat: 'gorsel', t: 'Görsel Sıkıştır', d: 'Dosya boyutunu küçültür (toplu)', files: IMGS,
-  fields: [['q', 'Kalite', 'range', 70, { min: 10, max: 95 }], ['type', 'Biçim', 'select', 'image/jpeg', [['image/jpeg', 'JPG'], ['image/webp', 'WEBP (daha küçük, saydamlık korunur)']]], ['maxw', 'En fazla genişlik (0 = değiştirme)', 'number', 0]],
+  fields: [['q', 'Kalite', 'range', 70, { min: 10, max: 95 }], ['type', 'Biçim', 'select', 'image/jpeg', [['image/jpeg', 'JPG'], ['image/webp', 'WEBP (daha küçük, saydamlık korunur)']]], ['maxw', 'En fazla genişlik (0 = değiştirme)', 'number', 0], ['maxkb', 'En fazla boyut KB (0 = sınır yok)', 'number', 0]],
   async run(c) {
-    let before = 0, after = 0;
+    let before = 0, after = 0; const missed = [];
+    const limit = c.o.maxkb > 0 ? c.o.maxkb * 1024 : 0;
     const res = await each(c, '-kucuk', async f => {
       const b = await createImageBitmap(f), k = c.o.maxw > 0 ? Math.min(1, c.o.maxw / b.width) : 1, W = Math.round(b.width * k), H = Math.round(b.height * k); b.close();
-      const r = await encode(await toCanvas(f, W, H, c.o.type === 'image/jpeg' ? '#fff' : null), c.o.type, c.o.q / 100);
+      const bg = c.o.type === 'image/jpeg' ? '#fff' : null, cv = await toCanvas(f, W, H, bg);
+      const pack = async (x, q) => ({ blob: await canvasBlob(x, c.o.type, q) });
+      let r = await pack(cv, c.o.q / 100);
+      // Sınır aşılıyorsa önce kaliteyi, yetmezse boyutu düşür (başvuru sitelerindeki “en fazla 200 KB” gibi)
+      if (limit && r.blob.size > limit) {
+        let scale = 1;
+        for (let step = 0; step < 8 && r.blob.size > limit; step++) {
+          const small = scale === 1 ? cv : await toCanvas(f, Math.max(1, Math.round(W * scale)), Math.max(1, Math.round(H * scale)), bg);
+          let lo = 0.3, hi = c.o.q / 100, fit = null;
+          for (let i = 0; i < 5; i++) {
+            const mid = (lo + hi) / 2, t = await pack(small, mid);
+            if (t.blob.size <= limit) { fit = t; lo = mid; } else { r = t; hi = mid; }
+          }
+          if (small !== cv) small.width = 0;
+          if (fit) r = fit; else scale *= 0.75;
+          c.check();
+        }
+        if (r.blob.size > limit) missed.push(f.name);
+      }
+      cv.width = 0;
       before += f.size; after += r.blob.size; return r;
     });
     res.note = fmtSize(before) + ' → ' + fmtSize(after) + (after >= before ? ' (küçülmedi, asıl dosyayı kullanın veya kaliteyi düşürün)' : '');
+    if (missed.length) res.note += '\n' + missed.join(', ') + ' hedef boyuta indirilemedi; en küçük hali verildi.';
     return res;
   } });
 
@@ -162,13 +183,13 @@ T({ id: 'exif', cat: 'gorsel', t: 'EXIF Görüntüle / Sil', d: 'Konum ve kamera
     await lib('exifr.js');
     const d = await exifr.parse(await c.file.arrayBuffer(), true).catch(() => null);
     if (!d) return { note: 'Bu dosyada EXIF bilgisi bulunamadı.' };
-    return { text: Object.entries(d).map(([k, v]) => k + ': ' + (v instanceof Date ? v.toLocaleString('tr-TR') : typeof v === 'object' ? JSON.stringify(v).slice(0, 120) : v)).join('\n') };
+    return { labels: true, text: Object.entries(d).map(([k, v]) => k + ': ' + (v instanceof Date ? v.toLocaleString(LOCALE) : typeof v === 'object' ? JSON.stringify(v).slice(0, 120) : v)).join('\n') };
   } });
 
 T({ id: 'gorsel-analiz', cat: 'gorsel', t: 'Görsel Bilgisi', d: 'Biçim, boyut, piksel ve oran analizi', files: IMG,
   async run(c) {
     const b = await createImageBitmap(c.file), g = (a, x) => x ? g(x, a % x) : a, k = g(b.width, b.height);
-    return { text: ['Ad: ' + c.file.name, 'Tür: ' + (c.file.type || 'bilinmiyor'), 'Boyut: ' + fmtSize(c.file.size), 'Piksel: ' + b.width + ' × ' + b.height, 'Megapiksel: ' + (b.width * b.height / 1e6).toFixed(2), 'En-boy oranı: ' + b.width / k + ':' + b.height / k].join('\n') };
+    return { labels: true, text: ['Ad: ' + c.file.name, 'Tür: ' + (c.file.type || 'bilinmiyor'), 'Boyut: ' + fmtSize(c.file.size), 'Piksel: ' + b.width + ' × ' + b.height, 'Megapiksel: ' + (b.width * b.height / 1e6).toFixed(2), 'En-boy oranı: ' + b.width / k + ':' + b.height / k].join('\n') };
   } });
 
 /* OCR (Tesseract, tamamen cihazda) */

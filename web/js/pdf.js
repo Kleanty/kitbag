@@ -314,7 +314,7 @@ T({ id: 'pdf-bilgi', cat: 'pdf', t: 'PDF Bilgi / Metadata', d: 'Başlık, yazar 
   async run(c) {
     await needPdfLib();
     const s = await PDFLib.PDFDocument.load(await c.file.arrayBuffer(), { updateMetadata: false });
-    if (c.o.mode === 'view') return { text: ['Sayfa: ' + s.getPageCount(), 'Başlık: ' + (s.getTitle() || ''), 'Yazar: ' + (s.getAuthor() || ''), 'Konu: ' + (s.getSubject() || ''), 'Oluşturan: ' + (s.getCreator() || ''), 'Üretici: ' + (s.getProducer() || ''), 'Boyut: ' + fmtSize(c.file.size)].join('\n') };
+    if (c.o.mode === 'view') return { labels: true, text: ['Sayfa: ' + s.getPageCount(), 'Başlık: ' + (s.getTitle() || ''), 'Yazar: ' + (s.getAuthor() || ''), 'Konu: ' + (s.getSubject() || ''), 'Oluşturan: ' + (s.getCreator() || ''), 'Üretici: ' + (s.getProducer() || ''), 'Boyut: ' + fmtSize(c.file.size)].join('\n') };
     if (c.o.mode === 'set') { s.setTitle(c.o.title); s.setAuthor(c.o.author); s.setSubject(c.o.subject); }
     else {
       s.context.trailerInfo.Info = undefined;

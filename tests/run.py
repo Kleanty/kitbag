@@ -33,7 +33,7 @@ async def run(page, tool, files=(), fields={}, pre=None, timeout=180000):
     return r
 async def boot(p):
     b=await p.chromium.launch(args=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
-    page=await b.new_page(viewport={'width':390,'height':844})
+    page=await b.new_page(locale='tr-TR',viewport={'width':390,'height':844})
     page.errors=[]
     page.on('console',lambda m: page.errors.append(m.text) if m.type=='error' else None)
     page.on('pageerror',lambda e: page.errors.append(str(e)))

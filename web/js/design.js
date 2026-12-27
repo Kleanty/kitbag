@@ -22,7 +22,7 @@ T({ id: 'tasarim', cat: 'tasarim', t: 'Tasarım Editörü', d: 'Poster, logo, g�
     const snap = () => { const j = JSON.stringify(doc); if (past[past.length - 1] !== j) { past.push(j); if (past.length > 30) past.shift(); } };
     const undo = () => { if (!past.length) return toast('Geri alınacak işlem yok'); doc = JSON.parse(past.pop()); sel = -1; refresh(); };
     const img = (src) => { let i = images.get(src); if (!i) { i = new Image(); i.onload = () => draw(); i.src = src; images.set(src, i); } return i; };
-    const load = (k) => { if (doc) snap(); const [, w, hh, bg, items] = TEMPLATES[k]; doc = { w, h: hh, bg, items: structuredCloneSafe(items) }; sel = -1; refresh(); };
+    const load = (k) => { if (doc) snap(); const [, w, hh, bg, items] = TEMPLATES[k]; doc = { w, h: hh, bg, items: structuredCloneSafe(items).map(o => o.type === 'text' ? { ...o, text: L(o.text) } : o) }; sel = -1; refresh(); };
     const fontOf = (o) => (o.bold ? 'bold ' : '') + o.size + 'px ' + o.font;
     const bounds = (o) => {
       if (o.type !== 'text') return [o.x, o.y, o.w, o.h];
@@ -88,7 +88,7 @@ T({ id: 'tasarim', cat: 'tasarim', t: 'Tasarım Editörü', d: 'Poster, logo, g�
     }
     const add = (o) => { snap(); doc.items.push(o); sel = doc.items.length - 1; refresh(); };
     const tpl = h('select', { 'aria-label': 'Şablon' }, h('option', { value: '' }, 'Şablon seç…'), Object.entries(TEMPLATES).map(([k, v]) => h('option', { value: k }, v[0])));
-    tpl.addEventListener('change', () => { if (tpl.value && (!doc.items.length || confirm('Mevcut tasarım silinsin mi?'))) load(tpl.value); tpl.value = ''; });
+    tpl.addEventListener('change', () => { if (tpl.value && (!doc.items.length || confirm(L('Mevcut tasarım silinsin mi?')))) load(tpl.value); tpl.value = ''; });
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
     file.addEventListener('change', async () => {
       if (!file.files[0]) return;
