@@ -10,6 +10,8 @@ PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştü
 
 ### [⬇️ Android APK indir](apk/Kitbag.apk?raw=true)
 
+### [🌐 Web sitesini aç](https://kleanty.github.io/kitbag/)
+
 </div>
 
 ## Ekran görüntüleri
