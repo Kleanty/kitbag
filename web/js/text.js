@@ -237,7 +237,7 @@ async function zxingRead(canvas) {
   try { return r.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)))); } catch { return null; }
 }
 const codeText = (r) => r.getText() + '\n\nTür: ' + ZXing.BarcodeFormat[r.getBarcodeFormat()];
-T({ id: 'qr-oku', cat: 'qr', t: 'QR / Barkod Oku', d: 'Kamera veya görselden okur',
+T({ id: 'qr-oku', takes: { accept: 'image/*' }, cat: 'qr', t: 'QR / Barkod Oku', d: 'Kamera veya görselden okur',
   ui(root) {
     const video = h('video', { playsinline: true, muted: true, class: 'cam', hidden: true }), res = h('div', { 'aria-live': 'polite' });
     let stream = null, timer = 0;

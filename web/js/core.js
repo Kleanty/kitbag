@@ -68,6 +68,61 @@ function toast(msg) {
   document.body.append(t); setTimeout(() => t.remove(), 3500);
 }
 
+/* ---------- Dosya aktarımı: “Dosyayla başla”, “Devam et”, Android paylaşımı ---------- */
+let basket = [];   // kullanıcının elindeki dosyalar
+let handoff = null; // bir sonraki araç sayfasına verilecek dosyalar
+let running = 0;    // süren işlem sayısı
+const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp', heic: 'image/heic', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', txt: 'text/plain', csv: 'text/csv', md: 'text/markdown', zip: 'application/zip', gz: 'application/gzip' };
+const toFile = (name, blob) => new File([blob], name, { type: blob.type && blob.type !== 'application/octet-stream' ? blob.type : MIME[extOf(name)] || blob.type });
+function matches(accept, f) {
+  if (!accept || accept === '*') return true;
+  const type = f.type || MIME[extOf(f.name)] || '';
+  return accept.split(',').some(a => { a = a.trim(); return a[0] === '.' ? '.' + extOf(f.name) === a : a.endsWith('/*') ? type.startsWith(a.slice(0, -1)) : type === a; });
+}
+/** Sayfa kurulurken, uygun aktarılmış dosyaları bir kez alır. */
+function takeHandoff(accept, multi) {
+  if (!handoff) return null;
+  const m = handoff.filter(f => matches(accept, f));
+  if (!m.length) return null;
+  handoff = null;
+  return multi ? m : m.slice(0, 1);
+}
+const inputOf = (t) => t.files ? { accept: t.files.accept || '', multi: !!t.files.multi, min: t.files.min || 1 } : t.takes ? { min: 1, ...t.takes } : null;
+function toolsFor(files) {
+  return TOOLS.filter(t => {
+    const i = inputOf(t);
+    return i && files.length >= i.min && (i.multi || files.length === 1) && files.every(f => matches(i.accept, f));
+  });
+}
+function startWith(files) {
+  basket = [...files];
+  if (location.hash === '#/dosya') route(); else location.hash = '#/dosya';
+}
+async function receiveShared() {
+  if (!window.Android || !window.Android.sharedList) return;
+  const list = JSON.parse(window.Android.sharedList() || '[]');
+  if (!list.length) return;
+  try {
+    const files = [];
+    for (const s of list) {
+      const r = await fetch('shared/' + s.id);
+      if (!r.ok) fail('Paylaşılan dosya açılamadı');
+      const b = await r.blob();
+      files.push(new File([b], s.name, { type: s.type || MIME[extOf(s.name)] || '' }));
+    }
+    if (running) { basket = files; toast('Dosya alındı. İşlem bitince “Dosyayla başla” ekranından açın.'); }
+    else startWith(files);
+  } catch (e) { toast(friendly(e)); }
+}
+let wakeLock = null;
+async function keepAwake(on) {
+  if (window.Android) { if (window.Android.keepAwake) window.Android.keepAwake(on); return; }
+  try {
+    if (on && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch {}
+}
+
 /* ---------- Kaydet / paylaş ---------- */
 let saving = false;
 async function saveFile(file, share) {
@@ -114,7 +169,8 @@ function outputView(res) {
     await lib('fflate.js'); const z = {};
     for (const f of files) z[f.name] = new Uint8Array(await f.blob.arrayBuffer());
     saveFile(out('sonuclar.zip', fflate.zipSync(z, { level: 0 }), 'application/zip'));
-  } }, 'Tümünü ZIP olarak kaydet (' + files.length + ')'));
+  } }, 'Tümünü ZIP olarak kaydet (' + files.length + ')'),
+    h('button', { class: 'sec', onclick: () => startWith(files.map(f => toFile(f.name, f.blob))) }, 'Hepsiyle devam et'));
   files.slice(0, 40).forEach(f => {
     const ty = f.blob.type, card = h('div', { class: 'file' });
     if (ty.startsWith('image/')) card.append(h('img', { src: objUrl(f.blob), alt: f.name }));
@@ -123,7 +179,8 @@ function outputView(res) {
     card.append(h('div', { class: 'fname' }, f.name, h('small', {}, ' · ' + fmtSize(f.blob.size))),
       h('div', { class: 'row' },
         h('button', { onclick: () => saveFile(f) }, 'Kaydet'),
-        h('button', { class: 'sec', onclick: () => saveFile(f, true) }, 'Paylaş')));
+        h('button', { class: 'sec', onclick: () => saveFile(f, true) }, 'Paylaş'),
+        h('button', { class: 'sec', onclick: () => startWith([toFile(f.name, f.blob)]) }, 'Devam et →')));
     box.append(card);
   });
   if (files.length > 40) box.append(h('p', { class: 'note' }, 'Kalan dosyalar ZIP içinde.'));
@@ -196,7 +253,7 @@ function filePicker(spec, onChange) {
     list.textContent = '';
     files.forEach((f, i) => list.append(h('li', {},
       h('span', {}, f.name + ' · ' + fmtSize(f.size)),
-      spec.multi && h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Yukarı', onclick: () => { if (i) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); } } }, '↑'),
+      spec.multi && files.length > 1 && h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Yukarı', onclick: () => { if (i) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); } } }, '↑'),
       h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Kaldır', onclick: () => { files.splice(i, 1); draw(); } }, '✕'))));
     onChange && onChange(files);
   };
@@ -205,7 +262,9 @@ function filePicker(spec, onChange) {
   zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('over'));
   zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); add(e.dataTransfer.files); });
-  return { el: h('div', {}, zone, list), get files() { return files; } };
+  const given = takeHandoff(spec.accept, spec.multi);
+  if (given) queueMicrotask(() => add(given));
+  return { el: h('div', {}, zone, list), add, get files() { return files; } };
 }
 
 /* ---------- Standart araç sayfası ---------- */
@@ -218,6 +277,15 @@ function standardTool(tool, root) {
   if (picker) root.append(picker.el);
   (tool.fields || []).forEach(f => form.append(field(f)));
   root.append(form);
+  // Yalnızca dosya araçlarında: metin dönüştürücülerde seçim içeriğe bağlıdır, hatırlanmamalı
+  const kept = () => !tool.files ? [] : [...form.querySelectorAll('select[data-key], input[type=range][data-key], input[type=checkbox][data-key]')];
+  const saved = store.get('opt.' + tool.id, {});
+  kept().forEach(i => {
+    const v = saved[i.dataset.key];
+    if (v === undefined) return;
+    if (i.type === 'checkbox') i.checked = !!v;
+    else if (i.tagName !== 'SELECT' || [...i.options].some(o => o.value === v)) { i.value = v; i.dispatchEvent(new Event('input')); }
+  });
   if (tool.extra) { extra = tool.extra(); root.append(extra.el); }
   const bar = h('progress', { max: 1, value: 0 }), status = h('span', {});
   let job = null;
@@ -227,6 +295,8 @@ function standardTool(tool, root) {
     const files = picker ? picker.files : [];
     if (picker && files.length < (tool.files.min || 1)) return toast((tool.files.min || 1) > 1 ? 'En az ' + tool.files.min + ' dosya seçin' : 'Önce dosya seçin');
     result.textContent = ''; freeUrls(); go.disabled = true; prog.hidden = false; bar.removeAttribute('value'); status.textContent = 'Çalışıyor…';
+    store.set('opt.' + tool.id, Object.fromEntries(kept().map(i => [i.dataset.key, i.type === 'checkbox' ? i.checked : i.value])));
+    running++; keepAwake(true);
     const me = job = { cancelled: false, aborters: [] };
     const ctx = {
       files, file: files[0], o: readFields(form), extra,
@@ -242,7 +312,11 @@ function standardTool(tool, root) {
     } catch (e) {
       console.error(e);
       result.append(h('p', { class: 'error', role: 'alert' }, me.cancelled ? 'İşlem iptal edildi.' : 'Hata: ' + friendly(e)));
-    } finally { go.disabled = false; prog.hidden = true; }
+    } finally {
+      go.disabled = false; prog.hidden = true;
+      if (!--running) keepAwake(false);
+      if (result.isConnected && result.firstChild) result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
   } }, tool.go || 'Başlat');
   root.append(go, prog, result);
   onLeave(() => { if (job) { job.cancelled = true; job.aborters.forEach(a => a()); } });
@@ -263,16 +337,24 @@ function addHistory(tool, res) {
 
 /* ---------- Sayfalar ---------- */
 const tr = (s) => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-function toolItem(t) {
+const SYN = { resim: ['gorsel'], foto: ['gorsel'], fotograf: ['gorsel'], kucult: ['sikistir', 'boyutlandir'], buyut: ['boyutlandir'], sifre: ['parola', 'kilit', 'sifre'], kes: ['kirp', 'bol'], cevir: ['donustur', 'dondur'], muzik: ['ses'], karekod: ['qr'], tara: ['tara', 'ocr'], okut: ['oku'], ekle: ['birlestir', 'ekle'], sil: ['sil', 'metadata'], gizle: ['karart'], word: ['docx'], excel: ['xlsx', 'excel'], belge: ['belge', 'pdf'], yaziya: ['ocr', 'metin'] };
+function search(q) {
+  const words = tr(q).split(/\s+/).filter(Boolean);
+  const hit = (s) => words.every(w => [w, ...(SYN[w] || [])].some(x => s.includes(x)));
+  const all = TOOLS.filter(t => hit(tr(t.t + ' ' + t.d + ' ' + t.id)));
+  // adında geçenler önce
+  return all.sort((a, b) => hit(tr(b.t)) - hit(tr(a.t)));
+}
+function toolItem(t, onPick) {
   const fav = store.get('fav', []).includes(t.id);
   return h('li', {},
-    h('a', { href: '#/a/' + t.id }, h('span', { class: 'ico c-' + t.cat }, icon(t.id)), h('span', {}, h('b', {}, t.t), h('small', {}, t.d))),
+    h('a', { href: '#/a/' + t.id, onclick: typeof onPick === 'function' ? onPick : null }, h('span', { class: 'ico c-' + t.cat }, icon(t.id)), h('span', {}, h('b', {}, t.t), h('small', {}, t.d))),
     h('button', { class: 'star' + (fav ? ' on' : ''), 'aria-label': 'Favori', 'aria-pressed': String(fav), onclick: (e) => {
       let f = store.get('fav', []); f = f.includes(t.id) ? f.filter(x => x !== t.id) : f.concat(t.id); store.set('fav', f);
       const on = f.includes(t.id); e.target.classList.toggle('on', on); e.target.textContent = on ? '★' : '☆'; e.target.setAttribute('aria-pressed', String(on));
     } }, fav ? '★' : '☆'));
 }
-const toolList = (l) => h('ul', { class: 'tools' }, l.map(toolItem));
+const toolList = (l, onPick) => h('ul', { class: 'tools' }, l.map(t => toolItem(t, onPick)));
 const byId = (ids) => ids.map(i => TOOLS.find(t => t.id === i)).filter(Boolean);
 const catChips = () => h('nav', { class: 'cats' }, CATS.map(([id, n]) => h('a', { href: '#/k/' + id }, h('span', { class: 'ico c-' + id }, icon('c-' + id)), h('b', {}, n), h('small', {}, TOOLS.filter(t => t.cat === id).length + ' araç'))));
 
@@ -281,9 +363,9 @@ function pageHome(root) {
   const body = h('div');
   const draw = () => {
     body.textContent = '';
-    const s = tr(q.value.trim());
+    const s = q.value.trim();
     if (s) {
-      const m = TOOLS.filter(t => tr(t.t + ' ' + t.d + ' ' + t.id).includes(s));
+      const m = search(s);
       body.append(m.length ? toolList(m) : h('p', {}, 'Araç bulunamadı.'));
       return;
     }
@@ -294,7 +376,28 @@ function pageHome(root) {
     if (recent.length) body.append(h('h2', {}, 'Son kullanılan'), toolList(recent));
     body.append(h('h2', {}, 'Sık kullanılan'), toolList(byId(['tara', 'pdf-birlestir', 'gorsel-pdf', 'pdf-sikistir', 'gorsel-sikistir', 'ocr', 'qr-oku', 'video-sikistir'])));
   };
-  q.addEventListener('input', draw); root.append(h('section', { class: 'hero' }, h('h1', {}, 'Tüm araçlar tek çantada'), h('p', {}, icon('shield'), ' Ücretsiz. Reklamsız. Dosyalarınız cihazınızdan çıkmaz.'), q), body); draw();
+  const any = h('input', { type: 'file', multiple: true, 'aria-label': 'Dosyayla başla' });
+  any.addEventListener('change', () => { if (any.files.length) startWith(any.files); });
+  q.addEventListener('input', draw); root.append(h('section', { class: 'hero' }, h('h1', {}, 'Tüm araçlar tek çantada'), h('p', {}, icon('shield'), ' Ücretsiz. Reklamsız. Dosyalarınız cihazınızdan çıkmaz.'), q,
+    h('label', { class: 'start' }, h('b', {}, icon('start'), ' Dosyayla başla'), h('small', {}, 'Dosyayı seçin, uygun araçları gösterelim'), any)), body); draw();
+}
+function pageFile(root) {
+  const list = h('div');
+  const pick = filePicker({ multi: true }, (files) => {
+    basket = [...files]; list.textContent = '';
+    if (!files.length) return;
+    const found = toolsFor(files);
+    const generic = (t) => ['', '*'].includes(inputOf(t).accept);
+    const use = () => { handoff = [...basket]; };
+    const often = ['pdf-sikistir', 'pdf-duzenle', 'pdf-birlestir', 'gorsel-sikistir', 'gorsel-pdf', 'tara', 'ocr', 'video-sikistir'];
+    const rank = (t) => { const i = often.indexOf(t.id); return i < 0 ? often.length : i; };
+    const main = found.filter(t => !generic(t)).sort((a, b) => rank(a) - rank(b)), other = found.filter(generic);
+    if (main.length) list.append(h('h3', {}, 'Bu ' + (files.length > 1 ? 'dosyalarla' : 'dosyayla') + ' yapabilecekleriniz'), toolList(main, use));
+    if (other.length) list.append(h('h3', {}, 'Her dosya için'), toolList(other, use));
+    if (!found.length) list.append(h('p', {}, 'Bu dosyaları birlikte işleyen bir araç yok. Aynı türden dosyalar seçin.'));
+  });
+  root.append(h('h2', {}, 'Dosyayla başla'), pick.el, list);
+  if (basket.length) pick.add(basket);
 }
 function pageSettings(root) {
   const sel = h('select', {}, [['auto', 'Sistem'], ['light', 'Açık'], ['dark', 'Koyu']].map(([v, l]) => h('option', { value: v }, l)));
@@ -319,6 +422,7 @@ function route() {
     if (!t) return pageHome(main);
     main.append(h('div', { class: 'toolhead' }, h('button', { class: 'sec mini', 'aria-label': 'Geri', onclick: () => history.length > 1 ? history.back() : location.hash = '#/' }, icon('back')), h('span', { class: 'ico c-' + t.cat }, icon(t.id)), h('h2', {}, t.t)), h('p', { class: 'desc' }, t.d));
     if (t.ui) t.ui(main); else standardTool(t, main);
+    handoff = null;
   } else if (page === 'k') {
     const c = CATS.find(x => x[0] === arg) || CATS[0];
     main.append(h('h2', {}, c[1]), toolList(TOOLS.filter(t => t.cat === c[0])));
@@ -330,7 +434,9 @@ function route() {
     const hist = store.get('history', []);
     main.append(h('h2', {}, 'Geçmiş'), hist.length ? h('ul', { class: 'tools' }, hist.map(x => { const t = TOOLS.find(y => y.id === x.id); return t && h('li', {}, h('a', { href: '#/a/' + t.id }, h('span', {}, h('b', {}, t.t), h('small', {}, new Date(x.at).toLocaleString('tr-TR') + (x.names.length ? ' · ' + x.names.join(', ') : ''))))); })) : h('p', {}, 'Henüz işlem yok.'));
   } else if (page === 'ayarlar') pageSettings(main);
+  else if (page === 'dosya') pageFile(main);
   else pageHome(main);
+  handoff = null;
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -339,5 +445,10 @@ window.addEventListener('DOMContentLoaded', () => {
   $('header a').prepend(icon('logo'));
   document.querySelectorAll('#tabs a span').forEach(s => s.append(icon(s.dataset.i)));
   route();
+  receiveShared();
+  // Sayfaya yapıştırılan veya boş alana bırakılan dosyalar
+  document.addEventListener('paste', (e) => { if (e.clipboardData && e.clipboardData.files.length && !running) { e.preventDefault(); startWith(e.clipboardData.files); } });
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => { if (e.defaultPrevented) return; e.preventDefault(); if (e.dataTransfer.files.length && !running) startWith(e.dataTransfer.files); });
   if ('serviceWorker' in navigator && !window.Android && location.protocol === 'https:' && location.hostname !== 'appassets.androidplatform.net') navigator.serviceWorker.register('sw.js').catch(() => {});
 });

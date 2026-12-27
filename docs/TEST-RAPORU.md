@@ -8,6 +8,7 @@
 | Ses, video | 15/15 | ffprobe ile süre, codec, çözünürlük |
 | Tarama, tasarım, kamera, kayıt, gezinme | 21/21 | Sahte kamera/mikrofon |
 | Yeni araçlar ve renk seçici (1.1) | 9/9 | PDF sayfa sırası/dönüşü, piksel rengi |
+| Dosyayla başla, devam et, arama, ayar hatırlama (1.3) | 18/18 | Dosyanın araca aktarıldığı kontrol edildi; Android paylaşımı köprü taklidiyle |
 | 85 ekran: taşma, etiket, buton boyutu (telefon, koyu, masaüstü) | Geçti | Otomatik denetim ve gözle kontrol |
 | APK paket içeriği (köprü taklidiyle) | Geçti | OCR, kaydet, paylaş, FFmpeg, 3 MB parçalı aktarım |
 | Web çevrimdışı | Geçti | Ağ kesilip PDF birleştirildi |
@@ -15,7 +16,7 @@
 Metinden sese yalnızca cihazda denenebilir; test edilmedi.
 
 ## YAPILMAYAN testler
-- **APK gerçek telefonda veya emülatörde hiç çalıştırılmadı.** İzinler, dosya seçici, kaydetme, paylaşma,
+- **APK gerçek telefonda veya emülatörde hiç çalıştırılmadı.** İzinler, dosya seçici, kaydetme, paylaşma, “Paylaş → Kitbag”,
   kamera ve koyu tema telefonda denenmeli.
 - Büyük dosya, düşük RAM, farklı Android sürümü testleri; ayrı birim testleri.
 

@@ -28,7 +28,18 @@ PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştü
 |:---:|:---:|:---:|
 | <img src="docs/ekran/5-Tasarim-editoru.png" width="240" alt="Tasarım editörü"> | <img src="docs/ekran/6-Video-sikistirma.png" width="240" alt="Video sıkıştırma"> | <img src="docs/ekran/7-WiFi-QR.png" width="240" alt="Wi-Fi QR"> |
 
+| Dosyayla başla |
+|:---:|
+| <img src="docs/ekran/11-Dosyayla-basla.png" width="240" alt="Dosyayla başla: dosyaya uygun araçlar"> |
+
 <sub>Görüntüler telefon boyutunda masaüstü tarayıcıdan alınmıştır.</sub>
+
+## Kolay kullanım
+
+- **Dosyayla başla:** dosyayı seçin, ona uygun araçlar listelensin.
+- **Paylaş → Kitbag:** galeriden veya başka uygulamadan dosya gönderin (Android).
+- **Devam et:** çıkan sonucu kaydetmeden başka araca aktarın.
+- “resim küçült”, “karekod” gibi günlük sözcüklerle arayın.
 
 ## Neler yapabilir?
 

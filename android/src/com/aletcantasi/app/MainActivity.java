@@ -6,8 +6,11 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
+import android.view.WindowManager;
 import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
@@ -21,6 +24,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -47,9 +54,39 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private volatile boolean ttsReady;
 
+    private final List<Uri> shared = new ArrayList<Uri>();
+
+    /** Başka uygulamadan “Paylaş → Kitbag” ile gelen dosyaları alır. */
+    private boolean readShare(Intent i) {
+        if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return false;
+        List<Uri> found = new ArrayList<Uri>();
+        if (Intent.ACTION_SEND.equals(i.getAction())) {
+            Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u != null) found.add(u);
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(i.getAction())) {
+            ArrayList<Uri> all = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (all != null) found.addAll(all);
+        }
+        // Yalnızca content:// kabul edilir; file:// ile uygulamanın kendi dosyaları okutulamasın
+        for (int k = found.size() - 1; k >= 0; k--) {
+            Uri u = found.get(k);
+            if (u == null || !"content".equals(u.getScheme()) || "com.aletcantasi.app.files".equals(u.getAuthority())) found.remove(k);
+        }
+        if (found.isEmpty()) return false;
+        synchronized (shared) { shared.clear(); shared.addAll(found.subList(0, Math.min(found.size(), 50))); }
+        return true;
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (readShare(i)) web.evaluateJavascript("window.receiveShared && receiveShared()", null);
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         clearOutputs();
+        if (state == null) readShare(getIntent());
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -90,6 +127,14 @@ public class MainActivity extends Activity {
             String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
             if (p.isEmpty()) p = "index.html";
             if (p.contains("..")) return notFound();
+            if (p.startsWith("shared/")) {
+                try {
+                    Uri src;
+                    synchronized (shared) { src = shared.get(Integer.parseInt(p.substring(7))); }
+                    InputStream in = getContentResolver().openInputStream(src);
+                    return in == null ? notFound() : new WebResourceResponse("application/octet-stream", null, in);
+                } catch (Exception e) { return notFound(); }
+            }
             String ext = p.substring(p.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
             String mime = ext.equals("js") ? "text/javascript" : ext.equals("html") ? "text/html" : ext.equals("css") ? "text/css"
                     : ext.equals("wasm") ? "application/wasm" : ext.equals("png") ? "image/png" : ext.equals("ttf") ? "font/ttf"
@@ -219,6 +264,33 @@ public class MainActivity extends Activity {
                     } catch (ActivityNotFoundException e) { toast("Bu işlem için uygulama bulunamadı"); }
                 }
             });
+        }
+        @JavascriptInterface public String sharedList() {
+            List<Uri> list;
+            synchronized (shared) { list = new ArrayList<Uri>(shared); }
+            JSONArray out = new JSONArray();
+            for (int k = 0; k < list.size(); k++) {
+                Uri u = list.get(k);
+                String name = null;
+                try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                    if (c != null && c.moveToFirst()) name = c.getString(0);
+                } catch (Exception ignored) { }
+                String type = null;
+                try { type = getContentResolver().getType(u); } catch (Exception ignored) { }
+                if (name == null || name.isEmpty()) {
+                    String ext = type == null ? null : MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+                    name = "dosya" + (k + 1) + (ext == null ? "" : "." + ext);
+                }
+                try { out.put(new JSONObject().put("id", k).put("name", name).put("type", type == null ? "" : type)); }
+                catch (JSONException ignored) { }
+            }
+            return out.toString();
+        }
+        @JavascriptInterface public void keepAwake(final boolean on) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } });
         }
         @JavascriptInterface public boolean speak(String text, String lang) {
             if (!ttsReady || tts.setLanguage(Locale.forLanguageTag(lang)) < TextToSpeech.LANG_AVAILABLE) return false;

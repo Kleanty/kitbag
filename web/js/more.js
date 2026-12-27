@@ -1,6 +1,6 @@
 'use strict';
 /* Görsel PDF sayfa düzenleyici, görsel işaretleme, yüzde/KDV ve kredi hesapları */
-T({ id: 'pdf-duzenle', cat: 'pdf', t: 'PDF Sayfa Düzenleyici', d: 'Sayfaları görerek sıralayın, döndürün, silin',
+T({ id: 'pdf-duzenle', takes: { accept: '.pdf,application/pdf' }, cat: 'pdf', t: 'PDF Sayfa Düzenleyici', d: 'Sayfaları görerek sıralayın, döndürün, silin',
   ui(root) {
     let items = [], file = null, seq = 0;
     const grid = h('div', { class: 'pages' }), res = h('div', { 'aria-live': 'polite' }), info = h('p', { class: 'desc' });
@@ -48,7 +48,7 @@ T({ id: 'pdf-duzenle', cat: 'pdf', t: 'PDF Sayfa Düzenleyici', d: 'Sayfaları g
     root.append(pick.el, info, grid, go, res);
   } });
 
-T({ id: 'gorsel-isaretle', cat: 'gorsel', t: 'İşaretle ve Karart', d: 'Ekran görüntüsünde ok, kutu, yazı; gizli bilgiyi kapatın',
+T({ id: 'gorsel-isaretle', takes: { accept: 'image/*' }, cat: 'gorsel', t: 'İşaretle ve Karart', d: 'Ekran görüntüsünde ok, kutu, yazı; gizli bilgiyi kapatın',
   ui(root) {
     const cv = h('canvas', { class: 'markup', hidden: true, 'aria-label': 'Düzenlenen görsel' }), g = cv.getContext('2d');
     const base = h('canvas'); let ops = [], cur = null, name = 'gorsel';

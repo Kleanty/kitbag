@@ -85,7 +85,7 @@ T({ id: 'parola', cat: 'ek', t: 'Şifre Üretici', d: 'Güçlü, rastgele parola
     return { text: Array.from({ length: 5 }, one).join('\n'), note: 'Yaklaşık ' + Math.round(c.o.n * Math.log2(all.length)) + ' bit güç' };
   } });
 
-T({ id: 'renk', cat: 'ek', t: 'Renk Kodu Seçici', d: 'HEX, RGB, HSL; görselden renk alma',
+T({ id: 'renk', takes: { accept: 'image/*' }, cat: 'ek', t: 'Renk Kodu Seçici', d: 'HEX, RGB, HSL; görselden renk alma',
   ui(root) {
     const info = h('div'), pick = colorPicker('#2f6fed');
     const show = (v) => {

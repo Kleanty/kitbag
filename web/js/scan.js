@@ -78,7 +78,7 @@ function scanFilter(cv, mode) {
   g.putImageData(img, 0, 0); return cv;
 }
 
-T({ id: 'tara', cat: 'tarama', t: 'Belge Tara', d: 'Kamera veya fotoğraftan düzgün, çok sayfalı PDF',
+T({ id: 'tara', takes: { accept: 'image/*', multi: true }, cat: 'tarama', t: 'Belge Tara', d: 'Kamera veya fotoğraftan düzgün, çok sayfalı PDF',
   ui(root) {
     const pages = [];
     const video = h('video', { playsinline: true, muted: true, class: 'cam', hidden: true });
@@ -153,6 +153,8 @@ T({ id: 'tara', cat: 'tarama', t: 'Belge Tara', d: 'Kamera veya fotoğraftan dü
     input.addEventListener('change', () => { stopCam(); queue = [...input.files]; input.value = ''; next(); });
     root.append(cam, h('label', { class: 'drop' }, h('span', {}, '＋ Galeriden fotoğraf seç'), input), video, shot, editor, strip, actions, res,
       h('p', {}, h('a', { href: '#/a/belgeler' }, '📁 Kayıtlı belgelerim')));
+    const given = takeHandoff('image/*', true);
+    if (given) { queue = given; next(); }
   } });
 
 T({ id: 'belgeler', cat: 'tarama', t: 'Belgelerim', d: 'Taranan belgeler, klasörlere göre',
