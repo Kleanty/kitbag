@@ -178,10 +178,10 @@ function outputView(res) {
     if (ty.startsWith('audio/')) card.append(h('audio', { src: objUrl(f.blob), controls: true }));
     if (ty.startsWith('video/')) card.append(h('video', { src: objUrl(f.blob), controls: true, playsinline: true }));
     card.append(h('div', { class: 'fname noi18n' }, f.name, h('small', {}, ' · ' + fmtSize(f.blob.size))),
-      h('div', { class: 'row' },
+      h('div', { class: 'row actions' },
         h('button', { onclick: () => saveFile(f) }, 'Kaydet'),
         h('button', { class: 'sec', onclick: () => saveFile(f, true) }, 'Paylaş'),
-        h('button', { class: 'sec', onclick: () => startWith([toFile(f.name, f.blob)]) }, 'Devam et →')));
+        h('button', { class: 'sec', onclick: () => startWith([toFile(f.name, f.blob)]) }, 'Devam et')));
     box.append(card);
   });
   if (files.length > 40) box.append(h('p', { class: 'note' }, 'Kalan dosyalar ZIP içinde.'));
@@ -249,13 +249,13 @@ function filePicker(spec, onChange) {
   let files = [];
   const list = h('ol', { class: 'filelist' });
   const input = h('input', { type: 'file', accept: spec.accept || '', multiple: !!spec.multi, 'aria-label': 'Dosya seç' });
-  const zone = h('label', { class: 'drop' }, h('span', {}, spec.multi ? '＋ Dosyaları seç veya buraya bırak' : '＋ Dosya seç veya buraya bırak'), input);
+  const zone = h('label', { class: 'drop' }, h('span', { class: 'drop-ico' }, icon('upload')), h('b', {}, spec.multi ? 'Dosyaları seç' : 'Dosya seç'), h('small', {}, 'veya buraya bırak'), input);
   const draw = () => {
     list.textContent = '';
     files.forEach((f, i) => list.append(h('li', {},
-      h('span', { class: 'noi18n' }, f.name + ' · ' + fmtSize(f.size)),
-      spec.multi && files.length > 1 && h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Yukarı', onclick: () => { if (i) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); } } }, '↑'),
-      h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Kaldır', onclick: () => { files.splice(i, 1); draw(); } }, '✕'))));
+      h('span', { class: 'name noi18n' }, f.name, h('small', {}, fmtSize(f.size))),
+      spec.multi && files.length > 1 && h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Yukarı', onclick: () => { if (i) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); } } }, icon('up')),
+      h('button', { type: 'button', class: 'sec mini', 'aria-label': 'Kaldır', onclick: () => { files.splice(i, 1); draw(); } }, icon('x')))));
     onChange && onChange(files);
   };
   const add = (l) => { files = spec.multi ? files.concat([...l]) : [...l].slice(0, 1); draw(); };
@@ -352,8 +352,8 @@ function toolItem(t, onPick) {
     h('a', { href: '#/a/' + t.id, onclick: typeof onPick === 'function' ? onPick : null }, h('span', { class: 'ico c-' + t.cat }, icon(t.id)), h('span', {}, h('b', {}, t.t), h('small', {}, t.d))),
     h('button', { class: 'star' + (fav ? ' on' : ''), 'aria-label': 'Favori', 'aria-pressed': String(fav), onclick: (e) => {
       let f = store.get('fav', []); f = f.includes(t.id) ? f.filter(x => x !== t.id) : f.concat(t.id); store.set('fav', f);
-      const on = f.includes(t.id); e.target.classList.toggle('on', on); e.target.textContent = on ? '★' : '☆'; e.target.setAttribute('aria-pressed', String(on));
-    } }, fav ? '★' : '☆'));
+      const on = f.includes(t.id), b = e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    } }, icon('star')));
 }
 const toolList = (l, onPick) => h('ul', { class: 'tools' }, l.map(t => toolItem(t, onPick)));
 const byId = (ids) => ids.map(i => TOOLS.find(t => t.id === i)).filter(Boolean);
@@ -397,8 +397,17 @@ function pageFile(root) {
     if (other.length) list.append(h('h3', {}, 'Her dosya için'), toolList(other, use));
     if (!found.length) list.append(h('p', {}, 'Bu dosyaları birlikte işleyen bir araç yok. Aynı türden dosyalar seçin.'));
   });
-  root.append(h('h2', {}, 'Dosyayla başla'), pick.el, list);
+  appBar('Dosyayla başla', true);
+  root.append(pick.el, list);
   if (basket.length) pick.add(basket);
+}
+const empty = (ic, title, text) => h('div', { class: 'empty' }, h('span', { class: 'drop-ico' }, icon(ic)), h('b', {}, title), h('p', {}, text), h('a', { class: 'btn', href: '#/' }, 'Araçlara göz at'));
+/** Üst çubuk: ana sayfada marka; diğer sayfalarda başlık (alt sayfalarda geri düğmesiyle). */
+function appBar(title, back) {
+  const bar = $('#bar'); bar.textContent = '';
+  $('header').classList.toggle('sub', !!title);
+  if (!title) return;
+  bar.append(h('div', { class: 'toolhead' }, back && h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Geri', onclick: () => history.length > 1 ? history.back() : location.hash = '#/' }, icon('back')), h('h2', {}, title)));
 }
 function pageSettings(root) {
   const sel = h('select', {}, [['auto', 'Sistem'], ['light', 'Açık'], ['dark', 'Koyu']].map(([v, l]) => h('option', { value: v }, l)));
@@ -406,10 +415,13 @@ function pageSettings(root) {
   sel.addEventListener('change', () => { store.set('theme', sel.value); applyTheme(); });
   const lang = h('select', { class: 'noi18n' }, [['tr', 'Türkçe'], ['en', 'English']].map(([v, l]) => h('option', { value: v }, l)));
   lang.value = UI_LANG; lang.addEventListener('change', () => setLang(lang.value));
-  root.append(h('h2', {}, 'Ayarlar'), h('label', {}, 'Dil / Language', lang), h('label', {}, 'Tema', sel),
-    h('button', { class: 'sec', onclick: () => { store.set('history', []); toast('Geçmiş silindi'); } }, 'Geçmişi temizle'),
-    h('h3', {}, 'Gizlilik'), h('p', {}, 'Dosyalarınız cihazınızda işlenir, hiçbir sunucuya gönderilmez. Hesap, reklam ve filigran yoktur. Android uygulamasının internet izni bile yoktur.'),
-    h('h3', {}, 'Lisans'), h('p', {}, 'Kitbag GPL-3.0 lisanslıdır. Açık kaynak bileşenler: pdf-lib, pdf.js, Tesseract, FFmpeg, ZXing, JsBarcode, ExcelJS, Mammoth ve diğerleri.'));
+  const card = (...k) => h('section', { class: 'card' }, ...k);
+  appBar('Ayarlar');
+  root.append(
+    card(h('h3', {}, 'Görünüm'), h('label', {}, 'Dil / Language', lang), h('label', {}, 'Tema', sel)),
+    card(h('h3', {}, 'Gizlilik'), h('p', {}, 'Dosyalarınız cihazınızda işlenir, hiçbir sunucuya gönderilmez. Hesap, reklam ve filigran yoktur. Android uygulamasının internet izni bile yoktur.'),
+      h('button', { class: 'sec', onclick: () => { store.set('history', []); toast('Geçmiş silindi'); } }, 'Geçmişi temizle')),
+    card(h('h3', {}, 'Lisans'), h('p', {}, 'Kitbag GPL-3.0 lisanslıdır. Açık kaynak bileşenler: pdf-lib, pdf.js, Tesseract, FFmpeg, ZXing, JsBarcode, ExcelJS, Mammoth ve diğerleri.')));
 }
 function setLang(l) {
   if (running && !confirm(L('Süren işlem iptal edilecek. Devam edilsin mi?'))) return;
@@ -422,24 +434,29 @@ function applyTheme() {
 function route() {
   cleanup.forEach(f => { try { f(); } catch {} }); cleanup = []; freeUrls();
   const main = $('#main'); main.textContent = '';
+  appBar();
   const [, page = '', arg = ''] = location.hash.split('/');
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + (page === 'k' ? 'kategoriler' : page === 'a' ? '' : page)));
   if (page === 'a') {
     const t = TOOLS.find(x => x.id === arg);
     if (!t) return pageHome(main);
-    main.append(h('div', { class: 'toolhead' }, h('button', { class: 'sec mini', 'aria-label': 'Geri', onclick: () => history.length > 1 ? history.back() : location.hash = '#/' }, icon('back')), h('span', { class: 'ico c-' + t.cat }, icon(t.id)), h('h2', {}, t.t)), h('p', { class: 'desc' }, t.d));
+    appBar(t.t, true);
+    main.append(h('div', { class: 'intro' }, h('span', { class: 'ico c-' + t.cat }, icon(t.id)), h('p', {}, t.d)));
     if (t.ui) t.ui(main); else standardTool(t, main);
     handoff = null;
   } else if (page === 'k') {
     const c = CATS.find(x => x[0] === arg) || CATS[0];
-    main.append(h('h2', {}, c[1]), toolList(TOOLS.filter(t => t.cat === c[0])));
-  } else if (page === 'kategoriler') main.append(h('h2', {}, 'Kategoriler'), catChips());
+    appBar(c[1], true);
+    main.append(toolList(TOOLS.filter(t => t.cat === c[0])));
+  } else if (page === 'kategoriler') { appBar('Kategoriler'); main.append(catChips()); }
   else if (page === 'favoriler') {
     const f = byId(store.get('fav', []));
-    main.append(h('h2', {}, 'Favoriler'), f.length ? toolList(f) : h('p', {}, 'Bir aracın yanındaki ☆ işaretine dokunarak favorilere ekleyin.'));
+    appBar('Favoriler');
+    main.append(f.length ? toolList(f) : empty('star', 'Henüz favori yok', 'Bir aracın yanındaki yıldıza dokunarak favorilere ekleyin.'));
   } else if (page === 'gecmis') {
     const hist = store.get('history', []);
-    main.append(h('h2', {}, 'Geçmiş'), hist.length ? h('ul', { class: 'tools' }, hist.map(x => { const t = TOOLS.find(y => y.id === x.id); return t && h('li', {}, h('a', { href: '#/a/' + t.id }, h('span', {}, h('b', {}, t.t), h('small', {}, new Date(x.at).toLocaleString(LOCALE) + (x.names.length ? ' · ' + x.names.join(', ') : ''))))); })) : h('p', {}, 'Henüz işlem yok.'));
+    appBar('Geçmiş');
+    main.append(hist.length ? h('ul', { class: 'tools' }, hist.map(x => { const t = TOOLS.find(y => y.id === x.id); return t && h('li', {}, h('a', { href: '#/a/' + t.id }, h('span', {}, h('b', {}, t.t), h('small', {}, new Date(x.at).toLocaleString(LOCALE) + (x.names.length ? ' · ' + x.names.join(', ') : ''))))); })) : empty('n-hist', 'Henüz işlem yok', 'Yaptığınız işlemler burada listelenir.'));
   } else if (page === 'ayarlar') pageSettings(main);
   else if (page === 'dosya') pageFile(main);
   else pageHome(main);
@@ -449,7 +466,7 @@ function route() {
 window.addEventListener('hashchange', route);
 window.addEventListener('DOMContentLoaded', () => {
   applyTheme();
-  $('header a').prepend(icon('logo'));
+  $('header > a').prepend(icon('logo'));
   document.querySelectorAll('#tabs a span').forEach(s => s.append(icon(s.dataset.i)));
   const other = UI_LANG === 'tr' ? 'en' : 'tr';
   const lb = $('#lang'); lb.classList.add('noi18n'); lb.textContent = other.toUpperCase();

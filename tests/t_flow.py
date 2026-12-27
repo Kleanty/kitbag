@@ -21,7 +21,7 @@ async def main():
         await pg.goto(B+'#/x'); await pg.goto(B+'#/'); await pg.locator('.start input').set_input_files('in/a.pdf'); await asyncio.sleep(0.4)
         await pg.locator('#main .tools a[href="#/a/pdf-dondur"]').click(); await asyncio.sleep(0.3)
         await pg.locator('button.go').click(); await pg.wait_for_selector('.results')
-        await pg.get_by_role('button',name='Devam et →').click(); await asyncio.sleep(0.4)
+        await pg.get_by_role('button',name='Devam et').click(); await asyncio.sleep(0.4)
         chk('sonuçla devam', await pg.evaluate("()=>location.hash")=='#/dosya' and '.pdf' in await pg.locator('.filelist').inner_text())
         await pg.locator('#main .tools a[href="#/a/pdf-duzenle"]').click()
         chk('sayfa düzenleyiciye aktarım', await wait("()=>document.querySelector('.pg')!==null"))

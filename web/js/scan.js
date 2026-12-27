@@ -89,7 +89,7 @@ T({ id: 'tara', takes: { accept: 'image/*', multi: true }, cat: 'tarama', t: 'Be
     const drawPages = () => {
       strip.textContent = ''; actions.textContent = '';
       pages.forEach((p, i) => strip.append(h('div', { class: 'thumb' }, h('img', { src: objUrl(p), alt: 'Sayfa ' + (i + 1) }),
-        h('button', { class: 'mini', 'aria-label': 'Sayfayı sil', onclick: () => { pages.splice(i, 1); drawPages(); } }, '✕'),
+        h('button', { class: 'mini', 'aria-label': 'Sayfayı sil', onclick: () => { pages.splice(i, 1); drawPages(); } }, icon('x')),
         h('button', { class: 'mini', 'aria-label': 'Sola taşı', onclick: () => { if (i) { [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]]; drawPages(); } } }, '←'))));
       if (!pages.length) return;
       const name = h('input', { type: 'text', value: 'Tarama ' + new Date().toLocaleDateString(LOCALE), 'aria-label': 'Belge adı' });
@@ -141,8 +141,8 @@ T({ id: 'tara', takes: { accept: 'image/*', multi: true }, cat: 'tarama', t: 'Be
       if (!video.videoWidth) return;
       const c = h('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0);
       stopCam(); edit(await canvasBlob(c, 'image/jpeg', 0.95));
-    } }, '📸 Çek');
-    const cam = h('button', { onclick: async () => {
+    } }, icon('camera'), ' Çek');
+    const cam = h('button', { class: 'go', onclick: async () => {
       stopCam(); editor.textContent = '';
       try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 2560 }, height: { ideal: 1440 } } }); }
       catch { return toast('Kamera açılamadı. İzin verin veya fotoğraf seçin.'); }
@@ -151,8 +151,8 @@ T({ id: 'tara', takes: { accept: 'image/*', multi: true }, cat: 'tarama', t: 'Be
     } }, 'Kamerayı aç');
     const input = h('input', { type: 'file', accept: 'image/*', multiple: true, 'aria-label': 'Fotoğraf seç' });
     input.addEventListener('change', () => { stopCam(); queue = [...input.files]; input.value = ''; next(); });
-    root.append(cam, h('label', { class: 'drop' }, h('span', {}, '＋ Galeriden fotoğraf seç'), input), video, shot, editor, strip, actions, res,
-      h('p', {}, h('a', { href: '#/a/belgeler' }, '📁 Kayıtlı belgelerim')));
+    root.append(cam, h('label', { class: 'drop' }, h('span', { class: 'drop-ico' }, icon('upload')), h('b', {}, 'Galeriden fotoğraf seç'), input), video, shot, editor, strip, actions, res,
+      h('p', {}, h('a', { class: 'btn tonal', href: '#/a/belgeler' }, icon('start'), ' Kayıtlı belgelerim')));
     const given = takeHandoff('image/*', true);
     if (given) { queue = given; next(); }
   } });
@@ -164,7 +164,7 @@ T({ id: 'belgeler', cat: 'tarama', t: 'Belgelerim', d: 'Taranan belgeler, klasö
       const list = (await idb.get('docs')) || []; box.textContent = '';
       if (!list.length) return box.append(h('p', {}, 'Henüz kayıtlı belge yok.'));
       for (const dir of [...new Set(list.map(d => d.dir))].sort((a, b) => a.localeCompare(b, 'tr'))) {
-        box.append(h('h3', {}, '📁 ' + dir));
+        box.append(h('h3', {}, icon('start'), ' ' + dir));
         for (const d of list.filter(x => x.dir === dir)) {
           const get = async () => out(d.name, await idb.get(d.id));
           box.append(h('div', { class: 'file' }, h('div', { class: 'fname' }, d.name, h('small', {}, ' · ' + fmtSize(d.size) + ' · ' + new Date(d.at).toLocaleDateString(LOCALE))),

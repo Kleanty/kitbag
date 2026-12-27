@@ -18,5 +18,7 @@ async def main():
         await pg.mouse.move(bx['x']+bx['width']*.07,bx['y']+bx['height']*.22); await pg.mouse.down(); await pg.mouse.move(bx['x']+bx['width']*.65,bx['y']+bx['height']*.28,steps=5); await pg.mouse.up()
         await shot('10-Isaretle-karart')
         await go('#/ayarlar'); await pg.select_option('#main select >> nth=1','dark'); await go('#/'); await shot('8-Koyu-tema')
+        await go('#/ayarlar'); await pg.select_option('#main select >> nth=1','auto'); await go('#/'); await pg.locator('.start input').set_input_files('in/a.pdf'); await pg.wait_for_selector('.filelist'); await asyncio.sleep(.4); await shot('11-Dosyayla-basla')
+        en=await b.new_page(locale='en-US',viewport={'width':390,'height':844},device_scale_factor=2); await en.goto(B+'#/'); await asyncio.sleep(.7); await en.screenshot(path='shots/12-English.png')
         await b.close()
 asyncio.run(main())

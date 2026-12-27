@@ -112,10 +112,10 @@ T({ id: 'tasarim', cat: 'tasarim', t: 'Tasarım Editörü', d: 'Poster, logo, g�
       draw(); res.textContent = ''; res.append(outputView({ files: [f] })); addHistory({ id: 'tasarim' }, { files: [f] });
     };
     root.append(tpl, h('div', { class: 'row' },
-      h('button', { onclick: () => add(txt('Yeni metin', doc.w / 2, doc.h / 2, Math.round(doc.w / 14), '#222222')) }, '+ Metin'),
-      h('button', { onclick: () => add(box(doc.w * 0.3, doc.h * 0.3, doc.w * 0.4, doc.h * 0.2, '#2f6fed')) }, '+ Kutu'),
-      h('button', { onclick: () => add(box(doc.w * 0.35, doc.h * 0.35, doc.w * 0.3, doc.w * 0.3, '#ff7a45', 'ellipse')) }, '+ Daire'),
-      h('button', { onclick: () => file.click() }, '+ Görsel'), h('button', { class: 'sec', onclick: undo }, 'Geri al')), file, cv, props,
+      h('button', { class: 'tonal', onclick: () => add(txt('Yeni metin', doc.w / 2, doc.h / 2, Math.round(doc.w / 14), '#222222')) }, '+ Metin'),
+      h('button', { class: 'tonal', onclick: () => add(box(doc.w * 0.3, doc.h * 0.3, doc.w * 0.4, doc.h * 0.2, '#2f6fed')) }, '+ Kutu'),
+      h('button', { class: 'tonal', onclick: () => add(box(doc.w * 0.35, doc.h * 0.35, doc.w * 0.3, doc.w * 0.3, '#ff7a45', 'ellipse')) }, '+ Daire'),
+      h('button', { class: 'tonal', onclick: () => file.click() }, '+ Görsel'), h('button', { class: 'sec', onclick: undo }, 'Geri al')), file, cv, props,
       h('div', { class: 'row' }, ['png', 'jpg', 'pdf'].map(k => h('button', { class: 'go', onclick: () => exportAs(k) }, k.toUpperCase() + ' olarak al'))), res);
     if (doc && Array.isArray(doc.items)) refresh(); else load('gonderi');
   } });

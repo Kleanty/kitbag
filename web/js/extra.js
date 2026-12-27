@@ -27,7 +27,7 @@ T({ id: 'hesap', cat: 'ek', t: 'Hesap Makinesi', d: 'Parantez, yüzde, üs, kare
     const eq = () => { try { r.textContent = '= ' + calc(d.value).toLocaleString(LOCALE, { maximumFractionDigits: 10 }); } catch (e) { r.textContent = e.message; } };
     d.addEventListener('keydown', e => e.key === 'Enter' && eq());
     const keys = ['C', '(', ')', '⌫', '√', '^', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '='];
-    root.append(d, r, h('div', { class: 'keys' }, keys.map(k => h('button', { class: k === '=' ? 'go wide' : /\d|,/.test(k) ? 'sec' : '', onclick: () => { if (k === 'C') { d.value = ''; r.textContent = ' '; } else if (k === '⌫') d.value = d.value.slice(0, -1); else if (k === '=') eq(); else d.value += k; } }, k))));
+    root.append(d, r, h('div', { class: 'keys' }, keys.map(k => h('button', { class: k === '=' ? 'go wide' : /\d|,/.test(k) ? 'sec' : 'tonal', onclick: () => { if (k === 'C') { d.value = ''; r.textContent = ' '; } else if (k === '⌫') d.value = d.value.slice(0, -1); else if (k === '=') eq(); else d.value += k; } }, k))));
   } });
 
 const UNITS = {

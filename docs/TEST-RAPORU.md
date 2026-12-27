@@ -13,6 +13,7 @@
 | 85 ekran: taşma, etiket, buton boyutu (telefon, koyu, masaüstü) | Geçti | Otomatik denetim ve gözle kontrol |
 | APK paket içeriği (köprü taklidiyle) | Geçti | OCR, kaydet, paylaş, FFmpeg, 3 MB parçalı aktarım |
 | Web çevrimdışı | Geçti | Ağ kesilip PDF birleştirildi |
+| Arayüz standardı (1.5): dokunma alanı ≥ 48 px, metin kontrastı ≥ 4.5:1, denetim kenarı ≥ 3:1 (360 px, açık ve koyu) | 0 ihlal | `tests/t_std.py`; dosya yüklenince açılan düğmeler ayrıca ölçüldü |
 
 Metinden sese yalnızca cihazda denenebilir; test edilmedi.
 

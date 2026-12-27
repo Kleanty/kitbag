@@ -55,6 +55,12 @@ PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştü
 | **Dönüştürücü** (8) | JSON/XML/YAML/CSV, Excel↔CSV, Word→metin, ZIP |
 | **Metin, QR, ek** (26) | Şifreleme, hash, regex, QR/barkod, birim, KDV, kredi, notlar |
 
+## Tasarım ölçütleri
+
+- Dokunma alanları en az 48×48 ([Android erişilebilirlik önerisi](https://support.google.com/accessibility/android/answer/7101858)).
+- Metin kontrastı en az 4.5:1, denetim kenarları en az 3:1 ([WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast)).
+- 4/8 px boşluk ızgarası ve alt gezinme çubuğu ([Material Design](https://material.io/design/layout/spacing-methods.html) örnek alındı).
+
 ## Gizlilik
 
 Dosyalarınız cihazınızda işlenir. Sunucu, hesap, reklam ve izleme yoktur.

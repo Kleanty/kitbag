@@ -30,6 +30,7 @@ async def main():
         await pg.goto(B+'#/x'); await pg.goto(B+'#/a/gorsel-sikistir'); await pg.locator('#main .drop input').set_input_files('in/foto.jpg'); await pg.fill('[data-key=maxkb]','20')
         await pg.locator('button.go').click(); await pg.wait_for_selector('.results .file')
         size=await pg.evaluate("async()=>{const u=document.querySelector('.results img').src; return (await (await fetch(u)).blob()).size}"); chk(f'hedef boyut 20 KB ({size} bayt)', 0<size<=20480)
+        await pg.goto(B+'#/'); await asyncio.sleep(0.3)
         async with pg.expect_navigation(): await pg.locator('#lang').click()
         await asyncio.sleep(0.3); chk('TR’ye geçiş', 'Ana sayfa' in await pg.locator('#tabs').inner_text())
         chk('konsol hatası yok', not errs); print(errs[:5]); print(sum(ok),'/',len(ok)); await b.close()
