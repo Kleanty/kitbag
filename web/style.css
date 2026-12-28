@@ -1,19 +1,21 @@
-/* Kitbag tasarım sistemi.
+/* Kitbag tasarım sistemi: çanta yeşili, fermuar sarısı, Archivo.
    Ölçüler 4/8 px ızgarasında; dokunma alanı en az 48 px; metin kontrastı >= 4.5:1, denetim kenarı >= 3:1. */
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(vendor/fonts/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(vendor/fonts/archivo-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
---bg:#f7f8fc;--card:#fff;--card2:#eef0f8;--fg:#181b22;--mut:#525968;--line:#dfe2ec;--outline:#767d8d;
---acc:#2f52cc;--accfg:#fff;--tonal:#e0e6ff;--tonalfg:#14286e;--bad:#b3261e;
---r-s:8px;--r-m:12px;--r-l:16px;--r-full:999px;
+--bg:#f1f3f0;--card:#fff;--card2:#e7ece8;--fg:#17241e;--mut:#4b5a52;--line:#d3dbd5;--outline:#6f7f76;
+--acc:#1d5c46;--accfg:#fff;--tonal:#d9e9e1;--tonalfg:#0f3b2c;--bad:#b3261e;--bag:#1d4a3a;--zip:#f2b705;
+--r-s:6px;--r-m:10px;--r-l:12px;--r-full:999px;
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;
---t-title:1.375rem;--t-head:1rem;--t-body:1rem;--t-small:.875rem;--t-label:.75rem;
---shadow:0 1px 2px #0000000f,0 1px 3px #0000000a;--nav:80px;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111318;--card:#1b1e25;--card2:#242833;--fg:#e8eaf1;--mut:#b4bac8;--line:#2f3440;--outline:#8b92a3;--acc:#a9bcff;--accfg:#0f1f5c;--tonal:#2c3763;--tonalfg:#dee4ff;--bad:#ffb4ab;--shadow:none;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#111318;--card:#1b1e25;--card2:#242833;--fg:#e8eaf1;--mut:#b4bac8;--line:#2f3440;--outline:#8b92a3;--acc:#a9bcff;--accfg:#0f1f5c;--tonal:#2c3763;--tonalfg:#dee4ff;--bad:#ffb4ab;--shadow:none;color-scheme:dark}
+--t-title:1.5rem;--t-head:1.0625rem;--t-body:1rem;--t-small:.875rem;--t-label:.75rem;
+--font:Archivo,system-ui,Roboto,sans-serif;--shadow:none;--nav:80px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1613;--card:#17211d;--card2:#22302a;--fg:#e7ede8;--mut:#aab8af;--line:#2c3a33;--outline:#7f9187;--acc:#8fd1b4;--accfg:#06241a;--tonal:#264038;--tonalfg:#d6f2e5;--bad:#ffb4ab;--bag:#1e4a3b;--zip:#f2b705;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1613;--card:#17211d;--card2:#22302a;--fg:#e7ede8;--mut:#aab8af;--line:#2c3a33;--outline:#7f9187;--acc:#8fd1b4;--accfg:#06241a;--tonal:#264038;--tonalfg:#d6f2e5;--bad:#ffb4ab;--bag:#1e4a3b;--zip:#f2b705;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font:var(--t-body)/1.5 system-ui,Roboto,sans-serif;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--t-body)/1.5 var(--font);padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 main{max-width:760px;margin:0 auto;padding:var(--s4)}
 a{color:var(--acc)}
-h2{font-size:var(--t-title);font-weight:600;line-height:1.3;margin:var(--s6) 0 var(--s3)}h3{font-size:var(--t-head);font-weight:600;margin:var(--s6) 0 var(--s2)}
+h2{font-size:var(--t-title);font-weight:750;font-stretch:82%;line-height:1.2;margin:var(--s6) 0 var(--s3)}h3{font-size:var(--t-head);font-weight:600;margin:var(--s6) 0 var(--s2)}
 p{margin:var(--s2) 0 var(--s3)}
 .i{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none}
 
@@ -28,7 +30,7 @@ label.check{display:flex;align-items:center;gap:var(--s3);min-height:48px;margin
 .field{margin-bottom:var(--s3)}
 
 /* Düğmeler: dolu (ana iş), çerçeveli (ikincil) */
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font:inherit;font-size:.9375rem;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;min-height:48px;min-width:48px;padding:var(--s2) var(--s4);margin:0 0 var(--s2);border:1px solid transparent;border-radius:var(--r-full);background:var(--acc);color:var(--accfg);cursor:pointer;transition:filter .15s,transform .1s}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font:inherit;font-size:.9375rem;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;min-height:48px;min-width:48px;padding:var(--s2) var(--s4);margin:0 0 var(--s2);border:1px solid transparent;border-radius:var(--r-m);background:var(--acc);color:var(--accfg);cursor:pointer;transition:filter .15s,transform .1s}
 button:hover,.btn:hover{filter:brightness(1.08)}button:active,.btn:active{transform:scale(.98)}
 button.sec,.btn.sec{background:transparent;color:var(--acc);border-color:var(--outline)}
 .btn.tonal,button.tonal{background:var(--tonal);color:var(--tonalfg)}
@@ -42,25 +44,36 @@ button:disabled{opacity:.45;transform:none}
 
 /* Üst çubuk */
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--s2);min-height:64px;padding:var(--s2) var(--s4);background:var(--card);border-bottom:1px solid var(--line)}
-header>a{display:flex;align-items:center;gap:var(--s2);min-height:48px;color:var(--fg);text-decoration:none;font-weight:700;font-size:1.25rem}header>a .i{color:var(--acc)}
+header>a{display:flex;align-items:center;gap:var(--s2);min-height:48px;color:var(--fg);text-decoration:none;font-weight:850;font-stretch:118%;font-size:1.25rem}header>a .i{color:var(--acc)}
 header.sub>a{display:none}
 #bar{flex:1;min-width:0}
 .toolhead{display:flex;align-items:center;gap:var(--s1);margin-left:calc(-1 * var(--s2))}
-.toolhead h2{margin:0;padding-left:var(--s2);font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toolhead h2{margin:0;padding-left:var(--s2);font-size:1.375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lang{flex:none;margin:0;padding:0;width:48px;background:transparent;color:var(--fg);border-color:var(--line);font-size:var(--t-small)}
 header.sub #lang{display:none}
 .intro{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s4)}.intro p{margin:0;color:var(--mut);font-size:var(--t-small)}
 
-/* Ana sayfa */
-.hero{background:linear-gradient(135deg,#2f52cc,#6b3bc4);color:#fff;border-radius:24px;padding:var(--s6) var(--s4) var(--s2)}
-.hero h1{margin:0 0 var(--s1);font-size:var(--t-title);line-height:1.3}.hero p{margin:0 0 var(--s4);font-size:var(--t-small)}
-.hero .search{border:0;min-height:56px;border-radius:var(--r-full);padding-left:var(--s6);background:var(--card)}
-.start{display:block;position:relative;cursor:pointer;margin:0 0 var(--s2);padding:var(--s3);border-radius:var(--r-l);border:1.5px dashed #ffffffb0;background:#ffffff1f;text-align:center;color:#fff;font-size:var(--t-body)}
-.start small{display:block;font-weight:400;font-size:var(--t-small)}.start input,.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.start:focus-within{outline:3px solid #fff}.start b .i{width:1.15em;height:1.15em;vertical-align:-.2em}
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s3)}
-.cats a{display:grid;grid-template-columns:40px 1fr;column-gap:var(--s3);align-content:center;align-items:center;min-height:72px;padding:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);color:var(--fg);text-decoration:none}
-.cats a .ico{grid-row:span 2}.cats b{font-size:.9375rem;font-weight:600;line-height:1.25}.cats small{font-size:var(--t-label);color:var(--mut)}
+/* Ana sayfa: çanta. Sap, dikiş ve fermuar; sayfadaki tek süs bu. */
+.hero{position:relative;isolation:isolate;margin-top:28px;padding:var(--s6);background:var(--bag);color:#fff;border-radius:16px 16px 32px 32px}
+.hero::before{content:'';position:absolute;z-index:-1;left:50%;top:-28px;width:112px;height:48px;transform:translateX(-50%);border:10px solid var(--bag);border-bottom:0;border-radius:40px 40px 0 0}
+.hero::after{content:'';position:absolute;inset:8px;border:1.5px dashed #ffffff59;border-radius:10px 10px 26px 26px;pointer-events:none}
+.hero h1{margin:var(--s2) 0;font-size:2.125rem;font-weight:850;font-stretch:72%;line-height:1.05;text-wrap:balance}
+.hero p{margin:0 0 var(--s4);font-size:var(--t-small);color:#dbe8e1}
+.hero .search{position:relative;z-index:1;border:1px solid var(--outline);min-height:52px;border-radius:var(--r-m);background:var(--card)}
+.start{display:block;position:relative;z-index:1;cursor:pointer;margin:var(--s2) 0;padding:var(--s6) var(--s3) var(--s3);border-radius:var(--r-m);background:#00000038;text-align:center;color:#fff;font-size:var(--t-body);transition:background .15s}
+.start:hover{background:#00000055}
+.start::before{content:'';position:absolute;left:var(--s3);right:var(--s3);top:10px;height:6px;background:repeating-linear-gradient(90deg,var(--zip) 0 3px,transparent 3px 6px)}
+.start::after{content:'';position:absolute;right:var(--s6);top:5px;width:10px;height:22px;border-radius:3px 3px 5px 5px;background:var(--zip);transition:right .25s}
+.start:hover::after,.start:focus-within::after{right:calc(100% - var(--s6) - 10px)}
+.start small{display:block;font-weight:400;font-size:var(--t-small);color:#dbe8e1}.start input,.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.start:focus-within{outline:3px solid var(--zip)}.hero .search:focus{box-shadow:0 0 0 3px var(--zip)}.start b .i{width:1.15em;height:1.15em;vertical-align:-.2em}
+/* Kategoriler: tek panel, çantanın gözleri */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden}
+.cats a{display:grid;grid-template-columns:32px 1fr;column-gap:var(--s2);align-content:center;align-items:center;min-height:76px;padding:var(--s3);background:var(--card);color:var(--fg);text-decoration:none}
+.cats a:hover{background:var(--card2)}.cats a:focus-visible{outline-offset:-3px}
+.cats a .ico{grid-row:span 2;background:none;width:32px}.cats a .ico .i{width:28px;height:28px}
+.cats b{font-size:1.0625rem;font-weight:700;font-stretch:82%;line-height:1.2}.cats small{font-size:var(--t-label);color:var(--mut)}
+@media (min-width:700px){.cats{grid-template-columns:repeat(5,1fr)}}
 
 /* Simge kutuları */
 .ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--r-m);flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.ico .i{width:22px;height:22px}
@@ -71,7 +84,7 @@ header.sub #lang{display:none}
 .tools{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);overflow:hidden}
 .tools li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.tools li:last-child{border:0}
 .tools a{flex:1;min-width:0;min-height:72px;display:flex;gap:var(--s4);align-items:center;padding:var(--s3) var(--s4);color:var(--fg);text-decoration:none}
-.tools a:hover{background:var(--card2)}.tools b{font-weight:600}
+.tools a:hover{background:var(--card2)}.tools b{font-weight:700}
 .tools small,.desc,.note,.fname small{display:block;color:var(--mut);font-size:var(--t-small);line-height:1.4}
 button.star{width:48px;height:48px;padding:0;margin:0 var(--s1) 0 0;flex:none;background:none;color:var(--mut)}
 .star .i{width:22px;height:22px}.star.on{color:#b7791f}.star.on .i{fill:currentColor}
@@ -128,5 +141,5 @@ input[type=range]{min-height:48px}input.hue[type=range]{min-height:16px}
 canvas.markup{max-width:100%;height:auto;display:block;margin:0 auto 10px;touch-action:none;border:1px solid var(--line)}
 
 @media (min-width:900px){body{padding-bottom:var(--s6)}header{position:static;padding-right:660px}#tabs{position:absolute;top:0;bottom:auto;left:auto;right:var(--s4);min-height:64px;border:0;background:none;padding:0}#tabs a{flex:none;flex-direction:row;gap:var(--s2);padding:0 var(--s3);font-size:var(--t-small)}#tabs a span{width:32px}header.sub #lang{display:none}
-main{max-width:1000px}.tools{display:grid;grid-template-columns:1fr 1fr}.cats{grid-template-columns:repeat(5,1fr)}main>.form,main>.drop,main>.intro,main>div,main>label,main>textarea,main>button.go,main>.card,main>section{max-width:760px;margin-left:auto;margin-right:auto}main>div:has(.hero),main>div:has(.tools),main>section.hero{max-width:none}}
+main{max-width:1000px}.tools{display:grid;grid-template-columns:1fr 1fr}main>.form,main>.drop,main>.intro,main>div,main>label,main>textarea,main>button.go,main>.card,main>section{max-width:760px;margin-left:auto;margin-right:auto}main>div:has(.hero),main>div:has(.tools),main>section.hero{max-width:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

@@ -1,1 +1,1 @@
-{"name":"Kitbag","short_name":"Kitbag","lang":"tr","start_url":"./","display":"standalone","background_color":"#f5f6fa","theme_color":"#2451b7","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name":"Kitbag","short_name":"Kitbag","lang":"tr","start_url":"./","display":"standalone","background_color":"#f1f3f0","theme_color":"#1d4a3a","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
