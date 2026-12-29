@@ -13,6 +13,7 @@
 | 85 ekran: taşma, etiket, buton boyutu (telefon, koyu, masaüstü) | Geçti | Otomatik denetim ve gözle kontrol |
 | APK paket içeriği (köprü taklidiyle) | Geçti | OCR, kaydet, paylaş, FFmpeg, 3 MB parçalı aktarım |
 | Web çevrimdışı | Geçti | Ağ kesilip PDF birleştirildi |
+| PDF çalışma alanları (1.8): düzenleyici, sürükle-bırak, metni koruyan sıkıştırma, imzala ve yaz | 23/23 | `tests/t_pdfui.py`; gerçek telefonda dokunmatik sürükleme denenmedi |
 | Belge tarayıcı (1.7): sahte kamerayla otomatik/elle çekim, önizleme, filtre, döndürme, köşe düzeltme, geri tuşu, 390×844 ve 360×640'ta kaydırmasız | 44/44 | `tests/t_scan_ui.py` |
 | Köşe bulma: üretilmiş 4 zor fotoğraf (gölge, az ışık, ahşap/açık zemin) | en büyük hata %1,4 | `tests/mkscan.py` + `tests/t_scan.py`; gerçek telefon fotoğrafı değil |
 | Arayüz standardı (1.5): dokunma alanı ≥ 48 px, metin kontrastı ≥ 4.5:1, denetim kenarı ≥ 3:1 (360 px, açık ve koyu) | 0 ihlal | `tests/t_std.py`; dosya yüklenince açılan düğmeler ayrıca ölçüldü |

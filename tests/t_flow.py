@@ -15,11 +15,11 @@ async def main():
             return False
         await pg.goto(B)
         await pg.locator('.start input').set_input_files('in/a.pdf'); await wait("()=>location.hash=='#/dosya'"); await asyncio.sleep(0.3)
-        n=await names(); chk('PDF için araçlar', len(n)>12 and any('Sıkıştır' in x for x in n) and not any('Birleştir' in x for x in n))
+        n=await names(); chk('PDF için araçlar', len(n)>8 and any('Sıkıştır' in x for x in n))
         await pg.locator('#main .tools a[href="#/a/pdf-sikistir"]').click(); await asyncio.sleep(0.4)
         chk('dosya araca aktarıldı', 'a.pdf' in await pg.locator('.filelist').inner_text())
         await pg.goto(B+'#/x'); await pg.goto(B+'#/'); await pg.locator('.start input').set_input_files('in/a.pdf'); await asyncio.sleep(0.4)
-        await pg.locator('#main .tools a[href="#/a/pdf-dondur"]').click(); await asyncio.sleep(0.3)
+        await pg.locator('#main .tools a[href="#/a/pdf-kirp"]').click(); await asyncio.sleep(0.3)
         await pg.locator('button.go').click(); await pg.wait_for_selector('.results')
         await pg.get_by_role('button',name='Devam et').click(); await asyncio.sleep(0.4)
         chk('sonuçla devam', await pg.evaluate("()=>location.hash")=='#/dosya' and '.pdf' in await pg.locator('.filelist').inner_text())

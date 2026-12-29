@@ -54,53 +54,6 @@ const hexRgb = (x) => PDFLib.rgb(parseInt(x.slice(1, 3), 16) / 255, parseInt(x.s
 const rangeField = ['range', 'Sayfalar (boş = tümü)', 'text', '', 'örn. 1-3,5,8-'];
 const canvasBlob = (c, type = 'image/png', q) => new Promise((ok, no) => c.toBlob(b => b && b.type === type ? ok(b) : no(new Error('Bu cihaz ' + type + ' çıktısını desteklemiyor ya da görsel çok büyük')), type, q));
 
-T({ id: 'pdf-birlestir', cat: 'pdf', t: 'PDF Birleştir', d: 'Birden çok PDF’yi sırayla tek dosya yapar', files: { ...PDFS, min: 2 },
-  async run(c) {
-    await needPdfLib();
-    const d = await PDFLib.PDFDocument.create();
-    for (let i = 0; i < c.files.length; i++) {
-      c.check(); c.progress(i / c.files.length, c.files[i].name);
-      const s = await loadPdf(c.files[i]);
-      (await d.copyPages(s, s.getPageIndices())).forEach(p => d.addPage(p));
-    }
-    return { files: [pdfOut('birlesik.pdf', await d.save())], note: d.getPageCount() + ' sayfa' };
-  } });
-
-T({ id: 'pdf-bol', cat: 'pdf', t: 'PDF Böl / Sayfa Ayır', d: 'Seçilen sayfaları ayırır veya her sayfayı ayrı PDF yapar', files: PDF,
-  fields: [rangeField, ['each', 'Her sayfayı ayrı dosya yap', 'checkbox']],
-  async run(c) {
-    const s = await loadPdf(c.file), idx = parseRange(c.o.range, s.getPageCount()), b = baseName(c.file.name);
-    if (!c.o.each) return { files: [pdfOut(b + '-secilen.pdf', await copyPages(s, idx))], note: idx.length + ' sayfa' };
-    const files = [];
-    for (let i = 0; i < idx.length; i++) { c.check(); c.progress(i / idx.length); files.push(pdfOut(b + '-s' + (idx[i] + 1) + '.pdf', await copyPages(s, [idx[i]]))); await tick(); }
-    return { files };
-  } });
-
-T({ id: 'pdf-sil', cat: 'pdf', t: 'PDF Sayfa Sil', d: 'İstenmeyen sayfaları kaldırır', files: PDF, fields: [['range', 'Silinecek sayfalar', 'text', '', 'örn. 2,4-6']],
-  async run(c) {
-    if (!c.o.range.trim()) fail('Silinecek sayfaları yazın');
-    const s = await loadPdf(c.file), del = new Set(parseRange(c.o.range, s.getPageCount()));
-    const keep = s.getPageIndices().filter(i => !del.has(i));
-    if (!keep.length) fail('Tüm sayfalar silinemez');
-    return { files: [pdfOut(baseName(c.file.name) + '-silinmis.pdf', await copyPages(s, keep))], note: keep.length + ' sayfa kaldı' };
-  } });
-
-T({ id: 'pdf-sirala', cat: 'pdf', t: 'PDF Sayfa Sırala', d: 'Sayfaları yazdığınız sıraya dizer', files: PDF, fields: [['order', 'Yeni sıra', 'text', '', 'örn. 3,1,2  veya  10-1']],
-  async run(c) {
-    const s = await loadPdf(c.file), n = s.getPageCount();
-    if (!c.o.order.trim()) fail('Yeni sırayı yazın');
-    const idx = parseRange(c.o.order, n), rest = s.getPageIndices().filter(i => !idx.includes(i));
-    return { files: [pdfOut(baseName(c.file.name) + '-sirali.pdf', await copyPages(s, idx.concat(rest)))], note: rest.length ? 'Yazılmayan sayfalar sona eklendi.' : '' };
-  } });
-
-T({ id: 'pdf-dondur', cat: 'pdf', t: 'PDF Döndür', d: 'Sayfaları 90/180/270 derece döndürür', files: PDF,
-  fields: [['deg', 'Açı (saat yönü)', 'select', '90', ['90', '180', '270']], rangeField],
-  async run(c) {
-    const s = await loadPdf(c.file);
-    for (const i of parseRange(c.o.range, s.getPageCount())) { const p = s.getPage(i); p.setRotation(PDFLib.degrees((p.getRotation().angle + +c.o.deg) % 360)); }
-    return { files: [pdfOut(baseName(c.file.name) + '-donuk.pdf', await s.save())] };
-  } });
-
 T({ id: 'pdf-kirp', cat: 'pdf', t: 'PDF Kırp', d: 'Kenar boşluklarını yüzde olarak kırpar (görünür alanı daraltır)', files: PDF,
   fields: [['ust', 'Üst %', 'number', 5], ['alt', 'Alt %', 'number', 5], ['sol', 'Sol %', 'number', 5], ['sag', 'Sağ %', 'number', 5], rangeField],
   async run(c) {
@@ -115,29 +68,6 @@ T({ id: 'pdf-kirp', cat: 'pdf', t: 'PDF Kırp', d: 'Kenar boşluklarını yüzde
       p.setCropBox(b.x + b.width * l, b.y + b.height * bt, b.width * (1 - l - r), b.height * (1 - t - bt));
     }
     return { files: [pdfOut(baseName(c.file.name) + '-kirpik.pdf', await s.save())], note: 'Kırpılan içerik dosyadan silinmez, yalnızca gizlenir.' };
-  } });
-
-T({ id: 'pdf-sikistir', cat: 'pdf', t: 'PDF Sıkıştır', d: 'Taranmış/görsel ağırlıklı PDF’leri küçültür', files: PDF,
-  fields: [['level', 'Düzey', 'select', 'orta', [['hafif', 'Kayıpsız (metin korunur, az küçülür)'], ['orta', 'Orta (sayfalar görsele çevrilir)'], ['guclu', 'Güçlü (sayfalar görsele çevrilir)']]]],
-  async run(c) {
-    await needPdfLib();
-    let bytes, note;
-    if (c.o.level === 'hafif') { bytes = await (await loadPdf(c.file)).save({ useObjectStreams: true }); note = 'Metin seçilebilir kaldı.'; }
-    else {
-      const [scale, q] = c.o.level === 'orta' ? [1.6, 0.7] : [1.1, 0.5];
-      const src = await openPdfJs(c.file), d = await PDFLib.PDFDocument.create();
-      for (let n = 1; n <= src.numPages; n++) {
-        c.check(); c.progress((n - 1) / src.numPages, 'Sayfa ' + n + '/' + src.numPages);
-        const vp = (await src.getPage(n)).getViewport({ scale: 1 });
-        const cv = await renderPage(src, n, scale);
-        const img = await d.embedJpg(await (await canvasBlob(cv, 'image/jpeg', q)).arrayBuffer());
-        d.addPage([vp.width, vp.height]).drawImage(img, { x: 0, y: 0, width: vp.width, height: vp.height });
-        cv.width = 0;
-      }
-      bytes = await d.save(); note = 'Sayfalar görsele çevrildi: metin artık seçilemez.';
-    }
-    if (bytes.length >= c.file.size) return { note: 'Bu dosya bu düzeyde küçülmedi (sonuç ' + fmtSize(bytes.length) + ', asıl ' + fmtSize(c.file.size) + '). Asıl dosyanız en iyisi.' };
-    return { files: [pdfOut(baseName(c.file.name) + '-kucuk.pdf', bytes)], note: fmtSize(c.file.size) + ' → ' + fmtSize(bytes.length) + '. ' + note };
   } });
 
 T({ id: 'pdf-kilitle', cat: 'pdf', t: 'PDF Şifrele', d: 'PDF’ye açma parolası koyar', files: PDF, fields: [['p', 'Parola', 'password'], ['p2', 'Parola (tekrar)', 'password']],
@@ -214,71 +144,6 @@ T({ id: 'pdf-metin', cat: 'pdf', t: 'PDF → Metin', d: 'PDF içindeki yazıyı 
     const p = await pdfText(c.file, c);
     if (!p.join('')) return { note: 'Bu PDF’de seçilebilir metin yok (büyük olasılıkla tarama). “PDF OCR” aracını deneyin.' };
     return { text: p.join('\n\n'), textName: baseName(c.file.name) + '.txt' };
-  } });
-
-/* Sayfa önizlemesinde konum seçimi */
-function posPicker(hint) {
-  const wrap = h('div', { class: 'pos' }), pageNo = h('input', { type: 'number', min: 1, value: 1 });
-  let file = null, doc = null, vp = null, pt = null, mark = null, seq = 0;
-  async function draw() {
-    const my = ++seq; wrap.textContent = ''; pt = null;
-    if (!doc) return;
-    const n = Math.min(Math.max(1, +pageNo.value || 1), doc.numPages);
-    const page = await doc.getPage(n), base = page.getViewport({ scale: 1 });
-    const scale = Math.min(2, 700 / base.width), cv = await renderPage(doc, n, scale);
-    if (my !== seq) return;
-    vp = page.getViewport({ scale });
-    mark = h('div', { class: 'mark', hidden: true });
-    cv.addEventListener('click', (e) => {
-      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
-      const [px, py] = vp.convertToPdfPoint(x, y);
-      pt = { x: px, y: py, page: n - 1 };
-      mark.hidden = false; mark.style.left = (100 * x / cv.width) + '%'; mark.style.top = (100 * y / cv.height) + '%';
-    });
-    wrap.append(cv, mark);
-  }
-  pageNo.addEventListener('change', draw);
-  return {
-    el: h('div', {}, h('label', {}, 'Sayfa', pageNo), h('p', { class: 'desc' }, hint), wrap),
-    async update(files) {
-      if (files[0] === file) return; file = files[0] || null; doc = null; wrap.textContent = ''; pt = null;
-      if (file) { try { doc = await openPdfJs(file); await draw(); } catch (e) { wrap.textContent = friendly(e); } }
-    },
-    get point() { return pt; }
-  };
-}
-function signaturePad() {
-  const cv = h('canvas', { width: 600, height: 220, class: 'sig', 'aria-label': 'İmza alanı' }), g = cv.getContext('2d');
-  let down = false, dirty = false;
-  const at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 220 / r.height]; };
-  cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); g.lineWidth = 4; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#0b2a6f'; g.beginPath(); g.moveTo(...at(e)); });
-  cv.addEventListener('pointermove', e => { if (down) { g.lineTo(...at(e)); g.stroke(); dirty = true; } });
-  cv.addEventListener('pointerup', () => down = false);
-  return { el: h('div', {}, h('p', {}, 'İmzanızı çizin:'), cv, h('button', { class: 'sec', onclick: () => { g.clearRect(0, 0, 600, 220); dirty = false; } }, 'İmzayı sil')), canvas: cv, get dirty() { return dirty; } };
-}
-T({ id: 'pdf-imzala', cat: 'pdf', t: 'PDF İmzala', d: 'Parmağınızla çizdiğiniz imzayı sayfaya yerleştirir (görsel imza)', files: PDF, fields: [['w', 'İmza genişliği (punto)', 'range', 150, { min: 50, max: 400 }]],
-  extra() {
-    const s = signaturePad(), p = posPicker('İmzanın sol alt köşesinin geleceği yere dokunun.');
-    return { el: h('div', {}, s.el, p.el), update: (f) => p.update(f), sig: s, pos: p };
-  },
-  async run(c) {
-    const { sig, pos } = c.extra;
-    if (!sig.dirty) fail('Önce imzanızı çizin');
-    if (!pos.point) fail('Sayfada imza konumuna dokunun');
-    const s = await loadPdf(c.file), pg = s.getPage(pos.point.page);
-    const img = await s.embedPng(await (await canvasBlob(sig.canvas)).arrayBuffer());
-    pg.drawImage(img, { x: pos.point.x, y: pos.point.y, width: c.o.w, height: c.o.w * 220 / 600, rotate: PDFLib.degrees(pg.getRotation().angle) });
-    return { files: [pdfOut(baseName(c.file.name) + '-imzali.pdf', await s.save())], note: 'Bu görsel bir imzadır; e-imza (nitelikli elektronik sertifika) yerine geçmez.' };
-  } });
-
-T({ id: 'pdf-yazi', cat: 'pdf', t: 'PDF Üzerine Yazı', d: 'Sayfada dokunduğunuz yere metin ekler', files: PDF, fields: [['text', 'Metin', 'text'], ['size', 'Punto', 'number', 14], ['color', 'Renk', 'color', '#000000']],
-  extra() { const p = posPicker('Yazının başlayacağı yere dokunun.'); return { el: p.el, update: (f) => p.update(f), pos: p }; },
-  async run(c) {
-    if (!c.o.text) fail('Metni yazın');
-    const pt = c.extra.pos.point; if (!pt) fail('Sayfada konuma dokunun');
-    const s = await loadPdf(c.file), pg = s.getPage(pt.page);
-    pg.drawText(c.o.text, { x: pt.x, y: pt.y, size: c.o.size, color: hexRgb(c.o.color), font: await uniFont(s), rotate: PDFLib.degrees(pg.getRotation().angle) });
-    return { files: [pdfOut(baseName(c.file.name) + '-yazili.pdf', await s.save())] };
   } });
 
 T({ id: 'pdf-filigran', cat: 'pdf', t: 'PDF Filigran', d: 'Tüm sayfalara çapraz yazı filigranı ekler', files: PDF,

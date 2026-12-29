@@ -356,7 +356,9 @@ function toolItem(t, onPick) {
     } }, icon('star')));
 }
 const toolList = (l, onPick) => h('ul', { class: 'tools' }, l.map(t => toolItem(t, onPick)));
-const byId = (ids) => ids.map(i => TOOLS.find(t => t.id === i)).filter(Boolean);
+/** Birleştirilen araçların eski adresleri (favoriler, geçmiş, yer imleri çalışmaya devam eder) */
+const MOVED = { 'pdf-bol': 'pdf-duzenle', 'pdf-sil': 'pdf-duzenle', 'pdf-sirala': 'pdf-duzenle', 'pdf-dondur': 'pdf-duzenle', 'pdf-yazi': 'pdf-imzala' };
+const byId = (ids) => [...new Set(ids.map(i => MOVED[i] || i))].map(i => TOOLS.find(t => t.id === i)).filter(Boolean);
 const catChips = () => h('nav', { class: 'cats' }, CATS.map(([id, n]) => h('a', { href: '#/k/' + id }, h('span', { class: 'ico c-' + id }, icon('c-' + id)), h('b', {}, n), h('small', {}, TOOLS.filter(t => t.cat === id).length + ' araç'))));
 
 function pageHome(root) {
@@ -435,6 +437,8 @@ function route() {
   cleanup.forEach(f => { try { f(); } catch {} }); cleanup = []; freeUrls();
   const main = $('#main'); main.textContent = '';
   appBar();
+  const moved = location.hash.match(/^#\/a\/([\w-]+)$/);
+  if (moved && MOVED[moved[1]]) return location.replace('#/a/' + MOVED[moved[1]]);
   const [, page = '', arg = ''] = location.hash.split('/');
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + (page === 'k' ? 'kategoriler' : page === 'a' ? '' : page)));
   if (page === 'a') {

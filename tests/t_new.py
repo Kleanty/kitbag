@@ -19,11 +19,6 @@ async def drag(pg,sel,a,b):
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p)
-        await go(pg,'#/a/pdf-duzenle'); await pg.locator('input[type=file]').set_input_files('in/a.pdf'); await pg.wait_for_selector('button.go:not([hidden])')
-        c=pg.locator('.pg')
-        await c.nth(0).get_by_label('Arkaya taşı').click(); await c.nth(0).get_by_label('Döndür').click(); await c.nth(2).get_by_label('Sil').click()
-        await pg.locator('button.go').click(); r=PdfReader(await last(pg))
-        got=[(x.extract_text().split()[2],x.rotation) for x in r.pages]; chk('pdf düzenleyici: sırala+döndür+sil',got==[('2',90),('1',0)],got)
         await go(pg,'#/a/gorsel-isaretle'); await pg.locator('input[type=file]').set_input_files('in/yazi.png'); await pg.wait_for_selector('canvas.markup:not([hidden])')
         await pg.select_option('#main select','black'); await drag(pg,'canvas.markup',(0.05,0.08),(0.8,0.16))
         await pg.select_option('#main select','arrow'); await drag(pg,'canvas.markup',(0.2,0.8),(0.6,0.7))

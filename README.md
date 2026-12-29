@@ -4,7 +4,7 @@
 
 # Kitbag
 
-**85 araç, tek uygulama. Ücretsiz, reklamsız, hesapsız ve çevrimdışı.**
+**80 araç, tek uygulama. Ücretsiz, reklamsız, hesapsız ve çevrimdışı.**
 
 PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştürücü · Metin · QR
 
@@ -47,7 +47,7 @@ PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştü
 
 | Kategori | Örnekler |
 |---|---|
-| **PDF** (19) | Birleştir, böl, görerek sayfa düzenle, sıkıştır, şifrele, imzala, filigran, OCR |
+| **PDF** (14) | Sayfaları görerek birleştir, böl, sırala ve sil; yazıyı bozmadan sıkıştır; imza ve yazı ekle; şifrele, filigran, OCR |
 | **Görsel** (12) | Dönüştür, sıkıştır, boyutlandır, kırp, işaretle/karart, EXIF sil |
 | **Tarama ve OCR** (3) | Tam ekran kamera, otomatik köşe bulma ve çekim, perspektif düzeltme, gölge temizleme, Türkçe OCR, belge arşivi |
 | **Tasarım** (1) | Poster, logo, gönderi, hikâye, kartvizit, davetiye, CV şablonları |
@@ -100,7 +100,7 @@ Yeni araç eklemek için `web/js/` içine bir `T({...})` kaydı yazmak yeterli.
 
 ## English
 
-**Kitbag** is a free, open-source, offline toolbox with 85 tools for PDF, images, scanning and OCR, simple design, video, audio, converters, text, QR and more. Files are processed on your device; there is no server, account or ad, and the Android app has no internet permission.
+**Kitbag** is a free, open-source, offline toolbox with 80 tools for PDF, images, scanning and OCR, simple design, video, audio, converters, text, QR and more. Files are processed on your device; there is no server, account or ad, and the Android app has no internet permission.
 
 - [Open the web app](https://kleanty.github.io/kitbag/) · [Download the Android APK](apk/Kitbag.apk?raw=true)
 - English and Turkish interface (button at the top right)
