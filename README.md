@@ -49,7 +49,7 @@ PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştü
 |---|---|
 | **PDF** (19) | Birleştir, böl, görerek sayfa düzenle, sıkıştır, şifrele, imzala, filigran, OCR |
 | **Görsel** (12) | Dönüştür, sıkıştır, boyutlandır, kırp, işaretle/karart, EXIF sil |
-| **Tarama ve OCR** (3) | Kenar algılama, perspektif düzeltme, Türkçe OCR, belge arşivi |
+| **Tarama ve OCR** (3) | Tam ekran kamera, otomatik köşe bulma ve çekim, perspektif düzeltme, gölge temizleme, Türkçe OCR, belge arşivi |
 | **Tasarım** (1) | Poster, logo, gönderi, hikâye, kartvizit, davetiye, CV şablonları |
 | **Video ve ses** (16) | Kırp, birleştir, sıkıştır, GIF, sesi ayır, gürültü azalt, kayıt |
 | **Dönüştürücü** (8) | JSON/XML/YAML/CSV, Excel↔CSV, Word→metin, ZIP |
@@ -62,6 +62,8 @@ PDF · Görsel · Belge tarama ve OCR · Tasarım · Video · Ses · Dönüştü
 - 4/8 px boşluk ızgarası ve alt gezinme çubuğu ([Material Design](https://material.io/design/layout/spacing-methods.html) örnek alındı).
 
 Yazı tipi: [Archivo](https://github.com/Omnibus-Type/Archivo) (SIL Open Font License), uygulamanın içinde gelir.
+
+Belge köşesi bulma: [Scanic](https://github.com/marquaye/scanic) ve DocCornerNet modeli (MIT), cihazda çalışır.
 
 ## Gizlilik
 

@@ -24,6 +24,7 @@ async def main():
         err,_=await go('video-ses',['v.mp4']); print('FFmpeg:',err or 'OK', await pg.locator('#main audio').count())
         await pg.get_by_role('button',name='Paylaş').click(); await asyncio.sleep(1); print('Paylaş:',await pg.evaluate("()=>window.__saved.at(-1)[3]"))
         # büyük dosya: parçalı aktarım bütünlüğü
+        await pg.goto(H+'index.html#/'); await pg.goto(H+'index.html#/a/tara'); await pg.locator('#main .drop input').set_input_files('in/s_wood.jpg'); await pg.wait_for_selector('.review',timeout=30000); await pg.get_by_role('button',name='Köşeler').click(); await pg.wait_for_selector('.cropper'); q=await pg.evaluate("()=>document.querySelector('.quad polygon').getAttribute('points')"); print('Belge köşesi (APK dosyaları):','OK' if not q.startswith('0,0 100,0') else 'FAIL '+q)
         ok=await pg.evaluate("""async()=>{const u=new Uint8Array(3000001).map((_,i)=>i*7%251);await saveFile(out('buyuk.bin',u));const x=window.__saved.at(-1);return x[1]===u.length&&[...u].every((v,i)=>x[2].charCodeAt(i)===v)}""")
         print('3 MB parçalı kayıt bütün:',ok); print('console:',pg.errors[:5]); await b.close()
 asyncio.run(main())

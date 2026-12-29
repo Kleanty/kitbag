@@ -421,7 +421,7 @@ function pageSettings(root) {
     card(h('h3', {}, 'Görünüm'), h('label', {}, 'Dil / Language', lang), h('label', {}, 'Tema', sel)),
     card(h('h3', {}, 'Gizlilik'), h('p', {}, 'Dosyalarınız cihazınızda işlenir, hiçbir sunucuya gönderilmez. Hesap, reklam ve filigran yoktur. Android uygulamasının internet izni bile yoktur.'),
       h('button', { class: 'sec', onclick: () => { store.set('history', []); toast('Geçmiş silindi'); } }, 'Geçmişi temizle')),
-    card(h('h3', {}, 'Lisans'), h('p', {}, 'Kitbag GPL-3.0 lisanslıdır. Açık kaynak bileşenler: pdf-lib, pdf.js, Tesseract, FFmpeg, ZXing, JsBarcode, ExcelJS, Mammoth ve diğerleri.')));
+    card(h('h3', {}, 'Lisans'), h('p', {}, 'Kitbag GPL-3.0 lisanslıdır. Açık kaynak bileşenler: pdf-lib, pdf.js, Tesseract, FFmpeg, ZXing, JsBarcode, ExcelJS, Mammoth, Scanic (belge köşesi bulma) ve diğerleri.')));
 }
 function setLang(l) {
   if (running && !confirm(L('Süren işlem iptal edilecek. Devam edilsin mi?'))) return;

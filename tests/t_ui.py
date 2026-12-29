@@ -28,20 +28,22 @@ async def main():
         await pg.locator('.star').first.click(); await go(pg,'#/favoriler'); chk('favori',await pg.locator('.tools li').count()==1)
         # tarama
         await go(pg,'#/a/tara'); await hook(pg)
-        await pg.locator('input[type=file]').set_input_files('in/foto.jpg'); await pg.wait_for_selector('.quad'); await asyncio.sleep(0.5)
+        await pg.locator('input[type=file]').set_input_files('in/foto.jpg'); await pg.wait_for_selector('.review',timeout=30000); await asyncio.sleep(0.5)
         await pg.screenshot(path='out/s_scan.png',full_page=True)
+        await pg.get_by_role('button',name='Köşeler').click(); await pg.wait_for_selector('.cropper .quad')
         pts=await pg.evaluate("()=>document.querySelector('.quad polygon').getAttribute('points')")
         xy=[tuple(map(float,x.split(','))) for x in pts.split()]
         exp=[(15,8.75),(84.2,13.1),(78.3,88.7),(9.2,83.1)]
         chk('kenar algılama',all(abs(a-c)<2.5 and abs(d-e)<2.5 for (a,d),(c,e) in zip(xy,exp)),xy)
-        await pg.get_by_text('Sayfayı ekle').click(); await pg.wait_for_selector('.thumb')
+        await pg.get_by_role('button',name='Uygula').click(); await pg.wait_for_selector('.review'); await pg.get_by_role('button',name='Bitti').click(); await asyncio.sleep(0.5)
         await pg.get_by_text('PDF oluştur').click(); await waitlast(pg)
         f=await last(pg); r=PdfReader(f); chk('tarama PDF',len(r.pages)==1,f)
         r.pages[0].images[0].image.save('out/s_warp.jpg')
         await pg.evaluate('()=>window.__last=null'); await pg.get_by_text('Metni tanı (OCR)').click(); await waitlast(pg)
         t=await pg.evaluate('()=>window.__last.text'); chk('tarama OCR','450 TL' in t and 'FATURA' in t,t)
         await go(pg,'#/a/belgeler'); chk('belge arşivi',await pg.locator('.file').count()==1)
-        await go(pg,'#/a/tara'); await pg.get_by_text('Kamerayı aç').click(); await asyncio.sleep(1.5); await pg.get_by_text('Çek').click(); await asyncio.sleep(1); chk('tarama kamera',await pg.locator('.quad').count()==1,pg.errors[-3:])
+        await go(pg,'#/a/tara'); await pg.get_by_role('button',name='Kamerayla tara').click(); await pg.wait_for_selector('.shutter'); await asyncio.sleep(1.5); await pg.locator('.shutter').click(); await pg.wait_for_selector('.scr-done:visible',timeout=20000); chk('tarama kamera',True)
+        await pg.get_by_role('button',name='Kapat').click()
         # tasarım
         for k in ['png','pdf','jpg']:
             await go(pg,'#/a/tasarim'); await hook(pg); await pg.get_by_text(k.upper()+' olarak al').click(); await waitlast(pg); f=await last(pg)

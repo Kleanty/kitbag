@@ -8,7 +8,7 @@ async def main():
         await go('#/'); await shot('1-Ana-sayfa')
         await go('#/k/pdf'); await shot('2-PDF-araclari')
         await go('#/a/pdf-birlestir'); await pg.locator('input[type=file]').set_input_files(['in/a.pdf','in/b.pdf']); await pg.locator('button.go').click(); await pg.wait_for_selector('.results'); await shot('3-PDF-birlestirme-sonucu')
-        await go('#/a/tara'); await pg.locator('input[type=file]').set_input_files('in/foto.jpg'); await pg.wait_for_selector('.quad'); await asyncio.sleep(0.5); await pg.evaluate("()=>window.scrollTo(0,150)"); await shot('4-Belge-tarama')
+        await go('#/a/tara'); await pg.locator('#main .drop input').set_input_files('in/s_wood.jpg'); await pg.wait_for_selector('.review',timeout=30000); await asyncio.sleep(0.8); await shot('4-Belge-tarama'); await pg.get_by_role('button',name='Bitti').click(); await asyncio.sleep(0.5)
         await go('#/a/tasarim'); await shot('5-Tasarim-editoru')
         await go('#/a/video-sikistir'); await shot('6-Video-sikistirma')
         await go('#/a/qr-wifi'); await pg.fill('[data-key=s]','Ev'); await pg.fill('[data-key=p]','ornek1234'); await pg.locator('button.go').click(); await pg.wait_for_selector('.results'); await pg.locator('.results').scroll_into_view_if_needed(); await pg.evaluate("()=>window.scrollTo(0,9999)"); await shot('7-WiFi-QR')

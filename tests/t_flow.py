@@ -29,7 +29,7 @@ async def main():
         chk('normal açılışta dosya taşınmaz', await pg.locator('.filelist li').count()==0)
         await pg.goto(B+'#/x'); await pg.goto(B+'#/'); await pg.locator('.start input').set_input_files(['in/a.pdf','in/b.pdf']); await asyncio.sleep(0.5)
         n=await names(); chk('iki PDF: birleştir önerilir', any('Birleştir' in x for x in n) and not any('Sıkıştır' in x for x in n))
-        for tool,sel in [('gorsel-isaretle',"canvas.markup:not([hidden])"),('tara','.quad'),('renk','canvas.full'),('gorsel-kirp','.filelist li'),('ocr','.filelist li'),('qr-oku','.filelist li')]:
+        for tool,sel in [('gorsel-isaretle',"canvas.markup:not([hidden])"),('tara','.review'),('renk','canvas.full'),('gorsel-kirp','.filelist li'),('ocr','.filelist li'),('qr-oku','.filelist li')]:
             await pg.goto(B+'#/x'); await pg.goto(B+'#/'); await pg.locator('.start input').set_input_files('in/yazi.png'); await asyncio.sleep(0.4)
             await pg.locator(f'#main .tools a[href="#/a/{tool}"]').click()
             chk('görsel → '+tool, await wait(f"()=>!!document.querySelector('{sel}')"))
